@@ -24,7 +24,10 @@ body {
     --level-0: #7F7F7F;
     --level-1: #5FDF7F;
     --level-2: #4FBFFF;
-    --level-3: #FFAFFF;
-    --level-4: #FFAF00;
+    --level-3: #AF5FFF;
+    --level-4: #FF5FFF;
     --level-5: #FF5F7F;
+    --level-6: #FFAF00;
+    --level-7: #FFAFFF;
+    --level-8: #AFAFFF;
 }
