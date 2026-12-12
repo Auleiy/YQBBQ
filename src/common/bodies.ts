@@ -1,4 +1,4 @@
-import type {MessageData, UserData} from "./types.ts";
+import type {MessageData, UserData} from "./types";
 
 export interface ErrorResponse {
     error: string;

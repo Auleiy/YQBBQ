@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import Box from "./Box.vue";
-
-import {inject, type Ref, ref, watchEffect} from "vue";
-
-import {AnonymousUser, type MessageData, type UserData} from "../../common/types";
-import {getUserData} from "../api";
-import LevelDisplayer from "./LevelDisplayer.vue";
-import {dateToString} from "../../common/conv.ts";
-import {isAdmin, titleAdmin} from "../../common/user.ts";
-import TitleDisplayer from "./TitleDisplayer.vue";
 import HorizontalUserDisplayer from "./HorizontalUserDisplayer.vue";
 
-const loggedUser = inject<Ref<UserData | null>>("loggedUser")!;
+import {ref, watchEffect} from "vue";
+
+import {AnonymousUser, type MessageData} from "../../common/types";
+import {getUserData} from "../api";
+import {dateToString} from "../../common/conv";
+import {isAdmin} from "../../common/user";
+import {session} from "../session";
 
 const props = defineProps<{
   data: MessageData;
@@ -39,15 +36,15 @@ watchEffect(async () => {
       </div>
 
       <div name="time">{{ dateToString(data.create_time) }}</div>
-      <div v-if="isAdmin(loggedUser)" name="op-only-sender-id" class="op-only">
+      <div v-if="isAdmin(session.loggedUserData)" name="op-only-sender-id" class="op-only">
         sender: {{ sender.id }}
       </div>
 
-      <div v-if="isAdmin(loggedUser)" name="op-only-message-id" class="op-only">
+      <div v-if="isAdmin(session.loggedUserData)" name="op-only-message-id" class="op-only">
         message: {{ data.id }}
       </div>
 
-      <div v-if="isAdmin(loggedUser)" name="op-only-message-delete-user" class="op-only horizontal-flex interactable-color" style="gap: 0.1em;">
+      <div v-if="isAdmin(session.loggedUserData)" name="op-only-message-delete-user" class="op-only horizontal-flex interactable-color" style="gap: 0.1em;">
         <i class="nf nf-cod-trash"/>
         USER
       </div>

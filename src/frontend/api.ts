@@ -81,5 +81,5 @@ export async function register(userName: string, password: string): Promise<resu
         password
     };
 
-    return post<bodies.LoginRequest, undefined>("/api/v1/register", body);
+    return post<bodies.RegisterRequest, undefined>("/api/v1/register", body);
 }

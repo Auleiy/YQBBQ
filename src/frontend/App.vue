@@ -2,23 +2,20 @@
 import TopBar from './components/TopBar.vue'
 import Box from "./components/Box.vue";
 import Message from "./components/Message.vue";
-
-import * as Types from "../common/types";
-import {ref, onMounted, provide} from "vue";
-import {getMessages} from "./api";
 import SendMessageBox from "./components/SendMessageBox.vue";
-import type {UserData} from "../common/types";
 import Window from "./components/windows/Window.vue";
 import RegisterWindow from "./components/windows/RegisterWindow.vue";
 import LoginWindow from "./components/windows/LoginWindow.vue";
 import ToastContainer from "./components/toast/ToastContainer.vue";
-import {syncUserData} from "./session";
 import LogoutWindow from "./components/windows/LogoutWindow.vue";
 
-const messages = ref<Types.MessageData[]>([]);
-const loggedUser = ref<UserData | null>(null);
+import {ref, onMounted} from "vue";
 
-provide("loggedUser", loggedUser);
+import * as Types from "../common/types";
+import {getMessages} from "./api";
+import {syncUserData} from "./session";
+
+const messages = ref<Types.MessageData[]>([]);
 
 onMounted(async () => {
   await syncUserData();

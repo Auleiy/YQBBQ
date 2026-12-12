@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import LevelDisplayer from "./LevelDisplayer.vue";
 import TitleDisplayer from "./TitleDisplayer.vue";
-import type {UserData} from "../../common/types.ts";
+
+import type {UserData} from "../../common/types";
 
 const props = defineProps<{
   data: UserData;

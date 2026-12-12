@@ -6,8 +6,6 @@ import * as session from "../../session";
 import * as resulting from "../../../common/resulting";
 
 async function logoutClicked(e: MouseEvent) {
-  api.logout
-
   const result = await api.logout();
   if (result.success) {
     toasts.createToastPass(resulting.messages.logout_success, 3);
@@ -21,12 +19,18 @@ async function logoutClicked(e: MouseEvent) {
 </script>
 
 <template>
-  <span>你真的要退出登录吗？需要再输入一次密码诶！</span>
-  <button @click="logoutClicked">真的</button>
+  <div class="root">
+    <span>你真的要退出登录吗？需要再输入一次密码诶！</span>
+    <button @click="logoutClicked">真的</button>
+  </div>
 </template>
 
 <style scoped>
-root {
+.root {
   width: 256pt;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4pt;
 }
 </style>

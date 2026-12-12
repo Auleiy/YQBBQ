@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import {ref} from "vue";
-import {closeWindow, isWindowVisible} from "../../windowing.ts";
+import {closeWindow, isWindowVisible} from "../../windowing";
 
 const props = withDefaults(defineProps<{
   title?: string;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Toast from "./Toast.vue";
+
 import * as toast from "../../toast";
 </script>
 

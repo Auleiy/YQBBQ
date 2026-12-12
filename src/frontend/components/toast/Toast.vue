@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted} from "vue";
-import {deleteToast, type ToastData} from "../../toast.ts";
+
+import {deleteToast, type ToastData} from "../../toast";
 
 const props = defineProps<{
   data: ToastData

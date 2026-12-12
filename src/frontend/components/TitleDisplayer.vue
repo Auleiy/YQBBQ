@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import {getTitle} from "../../common/user.ts";
+  import {getTitle} from "../../common/user";
 
   const props = defineProps<{
     titles: number[];

@@ -1,13 +1,15 @@
-import type {ErrorResponse} from "./bodies.ts";
+import type {ErrorResponse} from "./bodies";
 
 export const messages: Record<string, string> = {
-    "login_success": "登录成功",
-    "register_success": "注册成功",
-    "logout_success": "退出登录成功",
-    "empty_username": "用户名为空",
-    "empty_password": "密码为空",
-    "incorrect_username_or_password": "用户名或密码错误",
-    "user_name_already_exists": "用户名已存在"
+    login_success: "登录成功",
+    register_success: "注册成功",
+    logout_success: "退出登录成功",
+    empty_username: "用户名为空",
+    empty_password: "密码为空",
+    empty_confirm_password: "确认密码为空",
+    password_confirm_mismatch: "确认密码与密码不匹配",
+    incorrect_username_or_password: "用户名或密码错误",
+    user_name_already_exists: "用户名已存在"
 }
 
 export interface Result<T> {

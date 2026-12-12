@@ -55,7 +55,7 @@ async function loginClicked(e: MouseEvent) {
 </template>
 
 <style scoped>
-root {
+.root {
   width: 256pt;
 }
 </style>

@@ -1,4 +1,4 @@
-import type {UserData} from "./types.ts";
+import type {UserData} from "./types";
 
 export interface UserTitle {
     id: number;

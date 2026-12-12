@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import LabelGrid from "../LabelGrid.vue";
-import {closeWindow, openWindow} from "../../windowing.ts"
-import {register} from "../../api.ts";
+
 import {ref} from "vue";
+
+import {closeWindow, openWindow} from "../../windowing"
+import {register} from "../../api";
+import * as resulting from "../../../common/resulting.ts";
+import * as toasts from "../../toast.ts";
 
 const userName = ref<HTMLInputElement>();
 const password = ref<HTMLInputElement>();
@@ -13,20 +17,36 @@ function openLogin(e: MouseEvent) {
   closeWindow("register")
 }
 
-function registerClicked(e: MouseEvent) {
+async function registerClicked(e: MouseEvent) {
   const userNameValue = userName.value?.value.trim() ?? "";
   const passwordValue = password.value?.value.trim() ?? "";
   const confirmPasswordValue = confirmPassword.value?.value.trim() ?? "";
 
-  if (userNameValue === "" || passwordValue === "" || confirmPasswordValue === "") {
+  if (userNameValue === "") {
+    toasts.createToastError(resulting.messages.empty_username, 3);
     return;
   }
-
+  if (passwordValue === "") {
+    toasts.createToastError(resulting.messages.empty_password, 3);
+    return;
+  }
+  if (confirmPasswordValue === "") {
+    toasts.createToastError(resulting.messages.empty_confirm_password, 3);
+    return;
+  }
   if (passwordValue !== confirmPasswordValue) {
+    toasts.createToastError(resulting.messages.password_confirm_mismatch, 3);
     return;
   }
 
-  register(userNameValue, passwordValue);
+  const result = await register(userNameValue, passwordValue);
+  if (result.success) {
+    toasts.createToastPass(resulting.messages.register_success, 3);
+    closeWindow("register");
+    return;
+  }
+
+  toasts.createToastError(resulting.messages[result.error!.error], 3);
 }
 </script>
 
@@ -45,7 +65,7 @@ function registerClicked(e: MouseEvent) {
 </template>
 
 <style scoped>
-root {
+.root {
   width: 256pt;
 }
 </style>

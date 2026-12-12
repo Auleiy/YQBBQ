@@ -1,5 +1,4 @@
 import * as jwt from "jose"
-import type {JWTPayload} from "jose";
 
 export async function createToken(env: Env, id: number): Promise<string> {
     const secret = new TextEncoder().encode(env.JWT_SECRET);
@@ -28,7 +27,7 @@ export async function revokeToken(env: Env, token: string): Promise<void> {
 
 export async function verifyToken(env: Env, token: string): Promise<jwt.JWTPayload | null> {
     const secret = new TextEncoder().encode(env.JWT_SECRET);
-    let payload: JWTPayload;
+    let payload: jwt.JWTPayload;
     try {
         ({payload} = await jwt.jwtVerify(token, secret, {algorithms: ["HS256"]}));
     } catch {

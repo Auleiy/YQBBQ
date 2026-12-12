@@ -1,6 +1,7 @@
-import type {UserData} from "../common/types.ts";
-import {getUserData, getWhoAmI} from "./api.ts";
 import {reactive} from "vue";
+
+import type {UserData} from "../common/types";
+import {getUserData, getWhoAmI} from "./api";
 
 export const session = reactive({
     loggedToken: localStorage.getItem("token") as string | null,

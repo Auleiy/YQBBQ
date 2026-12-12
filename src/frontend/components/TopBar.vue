@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import schoolLogo from "../assets/school-logo.png";
-import {openWindow} from "../windowing.ts";
-import {session} from "../session.ts";
 import HorizontalUserDisplayer from "./HorizontalUserDisplayer.vue";
+import schoolLogo from "../assets/school-logo.png";
+
+import {openWindow} from "../windowing";
+import {session} from "../session";
 
 document.documentElement.dataset.primaryTheme = "dark";
 
