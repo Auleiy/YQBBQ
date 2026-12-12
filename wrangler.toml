@@ -12,8 +12,8 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "Main"
 database_name = "yqbbq"
-database_id = "yqbbq"
+database_id = "064b6f31-1091-4b36-8c9a-15a83e205f97"
 
 [[kv_namespaces]]
 binding = "RevokedTokens"
-id = "yqbbq-revoked-tokens"
+id = "57d3e84a5828462dafb20332e08a01a2"
