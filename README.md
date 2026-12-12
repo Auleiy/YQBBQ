@@ -1,130 +1,71 @@
-# yqbbq
+# 燕桥表白墙
 
-Vue 3 + TypeScript + Vite 前端，部署到 Cloudflare Workers（Workers Assets + D1 + KV）。
+*你的心意与声音，我们会认真倾听。欢迎大家积极投稿，让温暖继续传递～*
 
-## 目录结构
+专为三河市燕桥学校成员提供的树洞，V2.0，再次登场！在这里，你可以偷偷表白，可以虚心求教，可以无事闲聊，可以发表公告。阿墙会为每一个人提供言论自由的权利！
 
-```
-src/frontend/       Vue 前端源码（Vite root，index.html 也在这里）
-src/worker/         Worker 代码（/api 路由 + 静态资源兜底）
-src/common/         前后端共享的 TypeScript 类型 / 常量 / 工具函数
-public/             前端静态资源（favicon 等）
-dist/client/        Vite 构建产物，供 Wrangler 的 [assets] 使用
-wrangler.toml       Worker / 静态资源 / D1 / KV 配置
-worker-configuration.d.ts  `wrangler types` 生成的绑定类型
-```
+---
 
-## 前后端共享代码
+**事先声明**，这个网站……目前可以说是完全没有树洞的功能，因为还在开发中！这次发布出来只是为了展示一下开发成果而已……也就是那个流畅的动画，可以用且安全的注册和登录，以及鼠标放上去就会自己缩回去的，出溜出溜地十分丝滑的Toast提示。
 
-`src/common/` 同时被 `tsconfig.app.json`（前端）和 `tsconfig.worker.json`（Worker）包含，直接按相对路径导入即可，不需要额外配置：
+看起来只是有一小点不同，但是我花了大量时间（整整两天半，看起来不长？但是真的是整整一天半，大约28+小时，可以说**除了睡觉吃饭啥也没干**）整个重构！我把最初的纯Wrangler + Vanilla HTML，直接重写为了Wrangler + Vite.js + Vue.js！项目结构大体上，组件全都换成了.vue Composition API，然后逻辑代码全都换成了高度模块化的Typescript，并且进行了大量的重构，使代码高度可扩展化。
 
-```ts
-// src/worker/api/v1.ts
-import type { MessageData } from "../../common/types";
+总之……就是工作量很大，而且目前还不能用。
 
-// src/frontend/components/Message.vue
-import type { MessageData } from "../../common/types";
-```
+接下来就是以前的那个readme了。
 
-注意：
+~~另外，嵌入HTML与LaTeX等功能……想都别想啦！那东西已经随着重写彻底消失了！~~
 
-- 只作为类型使用时写 `import type`（Worker 开了 `verbatimModuleSyntax`，普通 `import` 会在运行时去找同名导出）。
-- 共享类型描述的是**网络传输后的数据**：`Date` 经过 JSON 会变成 ISO 字符串，前端拿到的并不是 `Date`；建议 DTO 里用 `string`，需要 `Date` 时在客户端转换。
-- `src/common/` 里不要引用 `vue`、`Env`、`D1Database` 等只属于某一端的类型，否则另一端会编译失败。
+---
 
-## 依赖：jose
+你可以通过这些链接访问：[https://m.yqbbq.qzz.io](https://m.yqbbq.qzz.io)，[https://www.yqbbq.qzz.io](https://www.yqbbq.qzz.io)
 
-已安装 [`jose`](https://github.com/panva/jose)（JWT / JWE / JWK 工具库，纯 WebCrypto 实现，可直接在 Worker 中运行）。
+## 你可以……
 
-**只在 Worker 里用**（`src/worker/**`）。前端产物会打进 `dist/client` 作为静态资源发给浏览器，请不要在 `src/frontend/**` 或 `src/common/**` 里导入 `jose`，避免把签名/校验逻辑带到客户端。
+- 表白/祝福
+- 失物招领、寻物启事
+- 寻找搭子、伙伴
+- 校园互助、正能量分享
 
-```ts
-import { SignJWT, jwtVerify } from "jose";
+## 我们支持以下功能
 
-// 密钥从 secret 绑定读取，不要硬编码
-const key = new TextEncoder().encode(env.JWT_SECRET);
+- 向表白墙上发表文本
+- 匿名！
+- 在文本中嵌入HTML与LaTeX来美化文本与数学公式
+- 为文本点赞
 
-const token = await new SignJWT({ id: 1 })
-  .setProtectedHeader({ alg: "HS256" })
-  .setIssuedAt()
-  .setExpirationTime("7d")
-  .sign(key);
+## 而且我们正在努力开发
 
-const { payload } = await jwtVerify(token, key);
-```
+- 支持Markdown语法
+- 支持发送图片
+- 支持对文本进行评论
+- 使用标签分类文本，并支持搜索
+- 支持举报
 
-在 `wrangler.toml` 里配置密钥（本地用 `.dev.vars`，线上用 `npx wrangler secret put JWT_SECRET`），然后重新执行 `npm run cf-typegen` 让 `env.JWT_SECRET` 有类型。
+## 也有一些规则
 
-## 本地开发
+- 内容不涉及学校管理层面
+- 不发布敏感、引战、人身攻击内容，遵守法律法规与校规校纪
+- 禁止“开盒”与人身攻击，严禁造谣、诽谤与不实信息
+- 不得讨论社会/政治/宗教等外部争议的敏感话题
 
-默认只启动 Worker：
+本站仅提供平台，所有投稿内容不代表本站立场。投稿者需对自己言论负全部法律责任。
 
-```bash
-npm run dev
-```
+如果你违反这些规则，那么我们将会删除你的消息！也欢迎在以后举报功能加入后，举报违反这些规则的言论！
 
-- `wrangler dev`：Worker + 本地 D1/KV，监听 **8787**
-- 静态页面由构建产物 `dist/client` 提供，启动时会自动执行一次 `npm run build`
-- `/api/*` 由 `src/worker/index.ts` 处理，改 Worker 代码会热重载
+感谢大家对表白墙的支持与托付的众望！欢迎访问表白墙：[https://m.yqbbq.qzz.io](https://m.yqbbq.qzz.io) 或 [https://www.yqbbq.qzz.io](https://www.yqbbq.qzz.io)
 
-打开 http://localhost:8787 即可。**不会**再额外起 Vite 的 5173 监听。
+让我们携手并进，共同将这光明的正能量，传播到校园每一个角落！
 
-如果这一轮要频繁改前端、需要 Vite HMR，再显式启动带 Vite 的组合模式：
+—— 燕桥高中部 2025届2班 *舍长*\* 2026.4.24
 
-```bash
-npm run dev:all    # Worker(8787) + Vite(5173)，/api 代理到 8787
-```
+## 特别鸣谢
 
-打开 http://localhost:5173 。只跑前端可以单独用 `npm run dev:web`（此时没有 Worker，`/api` 会 502）。
+- *少爷*\*：首次提出表白墙这一灵感
+- *湖*\*：提供技术支持与宣传
+- 其他那些支持着燕桥表白墙的人们
+- 以及每一名用户！
 
-> 只跑 `npm run dev` 时前端不会热更新：改完 `src/frontend/` 后执行 `npm run build` 并重启 Worker，或者直接用 `npm run dev:all`。
+---
 
-## 构建与部署
-
-```bash
-npm run build     # vue-tsc 类型检查 + vite build -> dist/client
-npm run deploy    # wrangler deploy（会先自动执行 npm run build）
-```
-
-首次部署前需要：
-
-1. 登录 Cloudflare：`npx wrangler login`
-2. 创建 D1 与 KV，并把返回的真实 id 填进 `wrangler.toml`：
-
-   ```bash
-   npx wrangler d1 create yqbbq
-   npx wrangler kv namespace create UserTokens
-   ```
-
-   当前 `wrangler.toml` 里的 `database_id` / `id` 只是本地开发占位值，不替换会部署失败。
-
-3. 如果以后加了 D1 迁移文件：
-
-   ```bash
-   npx wrangler d1 migrations apply yqbbq --local
-   npx wrangler d1 migrations apply yqbbq --remote
-   ```
-
-修改了 `wrangler.toml` 的绑定后，重新生成类型：
-
-```bash
-npm run cf-typegen
-```
-
-## 类型检查说明
-
-TypeScript 没有“警告”级别，`noUnusedLocals` / `noUnusedParameters` 只有开/关。当前三个 tsconfig 里都设为 `false`，因此未使用变量/参数不会阻断 `npm run build` 和 `npm run check`；编辑器（WebStorm、VS Code 等）仍会以灰色或警告形式提示。如需恢复严格检查，把这两项改回 `true` 即可。
-
-## 常用脚本
-
-| 命令 | 作用 |
-| --- | --- |
-| `npm run dev` | 只启动 Worker（8787，含本地 D1/KV） |
-| `npm run dev:all` | 同时启动 Worker（8787）+ Vite（5173，HMR） |
-| `npm run dev:web` | 只启动 Vite 前端开发服务器 |
-| `npm run dev:worker` | 同 `npm run dev`，只启动 Worker |
-| `npm run build` | 类型检查 + 构建前端到 `dist/client` |
-| `npm run check` | 只做 TypeScript 类型检查 |
-| `npm run preview` | 构建后用 Wrangler 本地跑完整应用 |
-| `npm run deploy` | 构建并部署到 Cloudflare |
-| `npm run cf-typegen` | 生成 `worker-configuration.d.ts` |
+\* 绰号，用以避免泄露个人信息
