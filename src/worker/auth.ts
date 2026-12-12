@@ -13,8 +13,9 @@ export async function createToken(env: Env, id: number): Promise<string> {
 }
 
 export async function revokeToken(env: Env, token: string): Promise<void> {
-    const secret = new TextEncoder().encode(env.JWT_SECRET);
-    const { payload } = await jwt.jwtVerify(token, secret, { algorithms: ["HS256"] });
+    const payload = await verifyTokenStrict(env, token);
+    if (!payload) return;
+
     const jti = payload.jti!;
 
     if (await env.RevokedTokens.get(jti))
@@ -73,4 +74,14 @@ export async function refreshToken(env: Env, token: string): Promise<string | nu
     const newToken = await createToken(env, id);
     await revokeToken(env, token);
     return newToken;
+}
+
+export function extractAuthorizationToken(headers: Headers): string | null {
+    const auth = headers.get("Authorization");
+    if (!auth) return null;
+
+    const [scheme, token] = auth.split(" ");
+    if (scheme?.toLowerCase() !== "bearer" || !token) return null;
+
+    return token;
 }

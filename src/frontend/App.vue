@@ -12,6 +12,8 @@ import Window from "./components/windows/Window.vue";
 import RegisterWindow from "./components/windows/RegisterWindow.vue";
 import LoginWindow from "./components/windows/LoginWindow.vue";
 import ToastContainer from "./components/toast/ToastContainer.vue";
+import {syncUserData} from "./session";
+import LogoutWindow from "./components/windows/LogoutWindow.vue";
 
 const messages = ref<Types.MessageData[]>([]);
 const loggedUser = ref<UserData | null>(null);
@@ -19,6 +21,7 @@ const loggedUser = ref<UserData | null>(null);
 provide("loggedUser", loggedUser);
 
 onMounted(async () => {
+  await syncUserData();
   messages.value = (await getMessages()).response!.messages;
 });
 </script>
@@ -37,6 +40,9 @@ onMounted(async () => {
   </Window>
   <Window title="登录" wid="login">
     <LoginWindow/>
+  </Window>
+  <Window title="退出登录" wid="logout">
+    <LogoutWindow/>
   </Window>
 
   <ToastContainer/>

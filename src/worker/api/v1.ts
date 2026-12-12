@@ -14,10 +14,10 @@ export default {
                 const begin = conv.getNumber(params.get("begin")) ?? 0;
                 const count = conv.getNumber(params.get("count")) ?? 20;
 
-                const auth = request.headers.get("Authorization");
+                const token = auth.extractAuthorizationToken(request.headers);
 
                 let body: bodies.MessagesResponse;
-                if (auth)
+                if (token)
                     body = {
                         messages: await messageQuery.getMessageNotLogged(env, begin, count)
                     };
@@ -46,6 +46,26 @@ export default {
 
                 let body: bodies.UserResponse = {
                     userData: user
+                };
+
+                return respond.successData(body);
+
+            default:
+                return respond.methodNotAllowed("GET");
+        }
+    },
+
+    async whoami(request: Request, env: Env): Promise<Response> {
+        switch (request.method) {
+            case "GET":
+                const token = auth.extractAuthorizationToken(request.headers);
+                if (!token) return respond.unauthorized();
+
+                const userId = await auth.resolveToken(env, token);
+                if (!userId) return respond.unauthorized();
+
+                let body: bodies.WhoAmIResponse = {
+                    userId
                 };
 
                 return respond.successData(body);
@@ -102,13 +122,14 @@ export default {
 
     async logout(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
-            case "POST":
-                const body = await request.json<bodies.LogoutRequest>();
+            case "GET":
+                const token = auth.extractAuthorizationToken(request.headers);
+                if (!token) return respond.unauthorized();
 
-                const user = await auth.resolveToken(env, body.token);
-                if (!user) return respond.incorrectUserNameOrPassword();
+                const user = await auth.resolveToken(env, token);
+                if (!user) return respond.unauthorized();
 
-                await auth.revokeToken(env, body.token);
+                await auth.revokeToken(env, token);
 
                 return respond.success();
 

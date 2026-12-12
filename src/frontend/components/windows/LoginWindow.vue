@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import LabelGrid from "../LabelGrid.vue";
+
+import {ref} from "vue";
+
 import * as windowing from "../../windowing";
 import * as api from "../../api";
-import {ref} from "vue";
 import * as toasts from "../../toast"
-import {messages} from "../../../common/result.ts";
+import * as session from "../../session";
+import * as resulting from "../../../common/resulting";
 
 const userName = ref<HTMLInputElement>();
 const password = ref<HTMLInputElement>();
 
 function openRegister(e: MouseEvent) {
   windowing.openWindow("register");
-  windowing.closeWindow("login")
+  windowing.closeWindow("login");
 }
 
 async function loginClicked(e: MouseEvent) {
@@ -19,22 +22,23 @@ async function loginClicked(e: MouseEvent) {
   const passwordValue = password.value?.value.trim() ?? "";
 
   if (userNameValue === "") {
-    toasts.createToastError(messages.empty_username, 3)
+    toasts.createToastError(resulting.messages.empty_username, 3);
     return;
   }
   if (passwordValue === "") {
-    toasts.createToastError(messages.empty_password, 3)
+    toasts.createToastError(resulting.messages.empty_password, 3);
     return;
   }
 
   const result = await api.login(userNameValue, passwordValue);
   if (result.success) {
-    toasts.createToastPass(messages.login_success, 3)
+    await session.login(result.response!.token);
+    toasts.createToastPass(resulting.messages.login_success, 3);
     windowing.closeWindow("login");
     return;
   }
 
-  toasts.createToastError(messages[result.error!.error], 3)
+  toasts.createToastError(resulting.messages[result.error!.error], 3);
 }
 </script>
 

@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import schoolLogo from "../assets/school-logo.png";
-import type {UserData} from "../../common/types.ts";
-import {inject, type Ref} from "vue";
 import {openWindow} from "../windowing.ts";
+import {session} from "../session.ts";
+import HorizontalUserDisplayer from "./HorizontalUserDisplayer.vue";
 
 document.documentElement.dataset.primaryTheme = "dark";
-
-const loggedUser = inject<Ref<UserData | null>>("loggedUser")!;
 
 async function openLogin(e: MouseEvent) {
   openWindow("login")
@@ -14,19 +12,25 @@ async function openLogin(e: MouseEvent) {
 async function openRegister(e: MouseEvent) {
   openWindow("register")
 }
+async function openLogout(e: MouseEvent) {
+  openWindow("logout")
+}
 </script>
 
 <template>
   <div class="top-bar">
     <div class="top-bar-left">
       <a class="link-no-underline top-header" href="/">
-        <img class="inline-image" :src="schoolLogo" alt="logo" />
+        <img class="inline-image" :src="schoolLogo" alt="logo"/>
         <span class="theme-header">燕桥中学·表白墙</span>
       </a>
     </div>
     <div class="top-bar-right">
-      <div v-if="loggedUser">{{ loggedUser.name }}</div>
-      <div v-else>
+      <div v-if="session.loggedUserData" class="horizontal-flex">
+        <HorizontalUserDisplayer :data="session.loggedUserData"/>
+        <button class="text-button" @click="openLogout">退出登录</button>
+      </div>
+      <div v-else class="horizontal-flex">
         <button class="text-button" @click="openRegister">注册</button>
         <button class="text-button" @click="openLogin">登录</button>
       </div>
@@ -42,9 +46,6 @@ async function openRegister(e: MouseEvent) {
   justify-content: space-between;
   display: flex;
   align-items: center;
-
-  font-size: 2em;
-  font-weight: 900;
 }
 
 .top-header {
@@ -52,6 +53,9 @@ async function openRegister(e: MouseEvent) {
   align-items: center;
   gap: 8px;
   text-decoration: none;
+
+  font-size: 2em;
+  font-weight: 900;
 }
 .top-bar-left {
   display: flex;

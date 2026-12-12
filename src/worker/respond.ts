@@ -43,6 +43,15 @@ export function incorrectUserNameOrPassword(): Response {
     })
 }
 
+export function unauthorized(): Response {
+    return Response.json({
+        error: "unauthorized"
+    }, {
+        status: 401,
+        headers: headersJson
+    })
+}
+
 export function userNameAlreadyExists(): Response {
     return Response.json({
         error: "user_name_already_exists"
@@ -61,7 +70,7 @@ export function successData(data: any): Response {
 
 export function success(): Response {
     return new Response(null, {
-        status: 200,
+        status: 204,
         headers: {}
     })
 }

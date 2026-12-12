@@ -117,3 +117,9 @@ button.text-button:hover {
 button.text-button:active {
     color: var(--color-active);
 }
+
+div.horizontal-flex {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}

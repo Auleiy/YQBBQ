@@ -2,6 +2,8 @@ import type {ErrorResponse} from "./bodies.ts";
 
 export const messages: Record<string, string> = {
     "login_success": "登录成功",
+    "register_success": "注册成功",
+    "logout_success": "退出登录成功",
     "empty_username": "用户名为空",
     "empty_password": "密码为空",
     "incorrect_username_or_password": "用户名或密码错误",

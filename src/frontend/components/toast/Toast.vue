@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {onMounted, onUnmounted} from "vue";
-import type {ToastData} from "../../toast.ts";
+import {deleteToast, type ToastData} from "../../toast.ts";
 
 const props = defineProps<{
   data: ToastData
@@ -12,6 +12,10 @@ const emit = defineEmits<{
 
 let timer = 0;
 
+function hide() {
+  deleteToast(props.data);
+}
+
 onMounted(() => {
   timer = window.setTimeout(() => emit("done"), props.data.duration * 1000);
 });
@@ -22,7 +26,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="toast">
+  <div class="toast" @mouseenter="hide">
     <div class="content">
       <i :class="`nf ${data.icon}`"/>
       &nbsp;
@@ -37,7 +41,7 @@ onUnmounted(() => {
   background-color: var(--bg-3);
   border: 2px solid var(--color-inactive);
   border-right: none;
-  pointer-events: none;
+  pointer-events: auto;
   box-shadow: 0 0 0.5em 0 rgba(0, 0, 0, 0.5);
   width: fit-content;
 }

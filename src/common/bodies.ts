@@ -20,6 +20,10 @@ export interface UserResponse {
     userData: UserData;
 }
 
+export interface WhoAmIResponse {
+    userId: number;
+}
+
 export interface LoginRequest {
     userName: string;
     password: string;
