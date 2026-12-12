@@ -1,0 +1,1 @@
+export let token: string | null = localStorage.getItem("token");

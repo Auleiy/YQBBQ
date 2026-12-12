@@ -1,0 +1,119 @@
+import * as conv from "../../common/conv";
+import * as bodies from "../../common/bodies";
+import * as messageQuery from "../messageQuery";
+import * as userQuery from "../userQuery";
+import * as auth from "../auth";
+import * as respond from "../respond";
+
+export default {
+    async messages(request: Request, env: Env): Promise<Response> {
+        switch (request.method) {
+            case "GET":
+                const params = new URL(request.url).searchParams;
+
+                const begin = conv.getNumber(params.get("begin")) ?? 0;
+                const count = conv.getNumber(params.get("count")) ?? 20;
+
+                const auth = request.headers.get("Authorization");
+
+                let body: bodies.MessagesResponse;
+                if (auth)
+                    body = {
+                        messages: await messageQuery.getMessageNotLogged(env, begin, count)
+                    };
+                else
+                    body = {
+                        messages: await messageQuery.getMessageNotLogged(env, begin, count)
+                    };
+
+                return respond.successData(body);
+
+            default:
+                return respond.methodNotAllowed("GET");
+        }
+    },
+
+    async user(request: Request, env: Env): Promise<Response> {
+        switch (request.method) {
+            case "GET":
+                const params = new URL(request.url).searchParams;
+
+                const id = conv.getNumber(params.get("id"));
+                if (!id) return respond.urlParamNotProvided("id");
+
+                const user = await userQuery.getUserById(env, id);
+                if (!user) return respond.userNotFound();
+
+                let body: bodies.UserResponse = {
+                    userData: user
+                };
+
+                return respond.successData(body);
+
+            default:
+                return respond.methodNotAllowed("GET");
+        }
+    },
+
+    async login(request: Request, env: Env): Promise<Response> {
+        switch (request.method) {
+            case "POST":
+                const body = await request.json<bodies.LoginRequest>();
+
+                const user = await userQuery.getUserByName(env, body.userName);
+                if (!user) return respond.incorrectUserNameOrPassword();
+
+                const pw = await userQuery.getUserPasswordHash(env, user.id);
+                if (!pw) return respond.incorrectUserNameOrPassword();
+
+                const pwInput = await userQuery.hash(body.password);
+                if (pwInput !== pw) return respond.incorrectUserNameOrPassword();
+
+                const token = await auth.createToken(env, user.id);
+
+                const responseData: bodies.LoginResponse = {
+                    token
+                };
+
+                return respond.successData(responseData);
+
+            default:
+                return respond.methodNotAllowed("POST");
+        }
+    },
+
+    async register(request: Request, env: Env): Promise<Response> {
+        switch (request.method) {
+            case "POST":
+                const body = await request.json<bodies.RegisterRequest>();
+
+                if (await userQuery.getUserIdByName(env, body.userName)) return respond.userNameAlreadyExists();
+
+                const pw = await userQuery.hash(body.password);
+
+                await userQuery.addUser(env, body.userName, pw);
+
+                return respond.success();
+
+            default:
+                return respond.methodNotAllowed("POST");
+        }
+    },
+
+    async logout(request: Request, env: Env): Promise<Response> {
+        switch (request.method) {
+            case "POST":
+                const body = await request.json<bodies.LogoutRequest>();
+
+                const user = await auth.resolveToken(env, body.token);
+                if (!user) return respond.incorrectUserNameOrPassword();
+
+                await auth.revokeToken(env, body.token);
+
+                return respond.success();
+
+            default:
+                return respond.methodNotAllowed("POST");
+        }
+    },
+}

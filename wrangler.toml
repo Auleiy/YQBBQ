@@ -1,0 +1,19 @@
+name = "yqbbq"
+main = "./src/worker/index.ts"
+compatibility_date = "2026-01-01"
+
+[build]
+command = "npm run build"
+
+[assets]
+directory = "./dist/client"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "Main"
+database_name = "yqbbq"
+database_id = "yqbbq"
+
+[[kv_namespaces]]
+binding = "RevokedTokens"
+id = "yqbbq-revoked-tokens"

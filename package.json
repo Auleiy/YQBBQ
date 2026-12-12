@@ -1,0 +1,31 @@
+{
+  "name": "yqbbq",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:all": "concurrently --kill-others --names worker,web --prefix-colors yellow,cyan \"npm run dev:worker\" \"npm run dev:web\"",
+    "dev:web": "vite",
+    "dev:worker": "wrangler dev",
+    "build": "vue-tsc -b && vite build",
+    "check": "vue-tsc -b",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "jose": "^6.3.1",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "@vue/tsconfig": "^0.9.1",
+    "concurrently": "^10.1.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.5",
+    "vue-tsc": "^3.3.13",
+    "wrangler": "^4.156.0"
+  }
+}

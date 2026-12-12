@@ -1,0 +1,31 @@
+import type {ErrorResponse} from "./bodies.ts";
+
+export const messages: Record<string, string> = {
+    "login_success": "登录成功",
+    "empty_username": "用户名为空",
+    "empty_password": "密码为空",
+    "incorrect_username_or_password": "用户名或密码错误",
+    "user_name_already_exists": "用户名已存在"
+}
+
+export interface Result<T> {
+    success: boolean,
+    response: T | null,
+    error: ErrorResponse | null
+}
+
+export function SuccessResult<T>(response: T): Result<T> {
+    return {
+        success: true,
+        response,
+        error: null
+    }
+}
+
+export function FailResult<T>(error: ErrorResponse): Result<T> {
+    return {
+        success: false,
+        response: null,
+        error
+    };
+}

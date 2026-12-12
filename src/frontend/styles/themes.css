@@ -1,0 +1,30 @@
+[data-primary-theme="dark"] {
+    body {
+        --text: #E0E0E0;
+
+        --bg-1: #1F1F1F;
+        --bg-2: #272727;
+        --bg-3: #2F2F2F;
+
+        --color-inactive: #5F5F5F;
+
+        --color-light: #F5EFF8;
+        --color-main: #5FAFEF;
+        --color-dark: #3F8FDF;
+        --color-darker: #C39BD3;
+        --color-darkest: #AF7AC5;
+        --color-x-dark: #9B59B6;
+
+        --color-hover: var(--color-main);
+        --color-active: var(--color-dark);
+    }
+}
+
+body {
+    --level-0: #7F7F7F;
+    --level-1: #5FDF7F;
+    --level-2: #4FBFFF;
+    --level-3: #FFAFFF;
+    --level-4: #FFAF00;
+    --level-5: #FF5F7F;
+}

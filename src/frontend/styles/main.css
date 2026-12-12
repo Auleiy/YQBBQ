@@ -1,0 +1,119 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC&display=swap');
+
+* {
+    box-sizing: border-box;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+body {
+    font-family: 'Noto Sans SC', 'NerdFontsSymbols Nerd Font', sans-serif;
+    font-size: 12pt;
+    background-color: var(--bg-1);
+    color: var(--text);
+
+    padding: 0;
+    margin: 0;
+
+    transition: background-color 0s;
+}
+
+@media (orientation: landscape)
+{
+    :root {
+        font-size: 12pt;
+    }
+
+    div.main {
+        margin: 1em;
+    }
+
+    div.box {
+        padding: 1em;
+    }
+
+    div.group-box-header {
+        margin: -1.8em 0 0 0.5em;
+    }
+}
+
+@media (orientation: portrait)
+{
+    :root {
+        font-size: 10pt;
+    }
+
+    div.main {
+        margin: 0.5em;
+    }
+
+    div.box {
+        padding: 0.5em;
+    }
+
+    div.group-box-header {
+        margin: -1.3em 0 0 0.5em;
+    }
+}
+
+a.link-no-underline {
+    text-decoration: none;
+}
+
+.inline-image {
+    height: 1lh;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.interactable-color {
+    cursor: pointer;
+}
+
+.interactable-color:hover {
+    color: var(--color-main);
+}
+
+.interactable-color:active {
+    color: var(--color-dark);
+}
+
+.op-only {
+    color: var(--color-inactive);
+}
+
+input[type="text"], input[type="password"], button {
+    outline: none;
+    border: none;
+    border-bottom: 2px solid var(--bg-3);
+    background: none;
+    color: var(--text);
+
+    font-size: 12pt;
+}
+
+button {
+    border: 2px solid var(--bg-3);
+    user-select: none;
+}
+
+input[type="text"]:hover, input[type="password"]:hover, button:hover,
+input[type="text"]:focus, input[type="password"]:focus {
+    border-color: var(--color-hover);
+}
+
+input[type="text"]:active, input[type="password"]:active, button:active {
+    border-color: var(--color-active);
+}
+
+button.text-button {
+    border: none;
+}
+
+button.text-button:hover {
+    color: var(--color-hover);
+}
+
+button.text-button:active {
+    color: var(--color-active);
+}
