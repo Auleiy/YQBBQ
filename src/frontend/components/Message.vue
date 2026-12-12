@@ -2,7 +2,9 @@
 import Box from "./Box.vue";
 import HorizontalUserDisplayer from "./HorizontalUserDisplayer.vue";
 
-import {ref, watchEffect} from "vue";
+import {computed, ref, watchEffect} from "vue";
+
+import DOMPurify from "dompurify";
 
 import {AnonymousUser, type MessageData} from "../../common/types";
 import {getUserData} from "../api";
@@ -16,6 +18,8 @@ const props = defineProps<{
 
 const sender = ref(AnonymousUser);
 const loaded = ref(false);
+
+const contentHtml = computed(() => DOMPurify.sanitize(props.data.content));
 
 watchEffect(async () => {
   if (!props.data.anonymous)
@@ -50,7 +54,7 @@ watchEffect(async () => {
       </div>
     </div>
 
-    <span>{{ data.content }}</span>
+    <div class="content" v-html="contentHtml"/>
 
     <div class="operations">
       <div class="horizontal-flex interactable-color">
@@ -82,5 +86,14 @@ watchEffect(async () => {
     align-items: center;
     justify-content: flex-end;
     gap: 1em;
+  }
+
+  div.content {
+    overflow-wrap: anywhere;
+  }
+
+  div.content :deep(img) {
+    max-width: 100%;
+    height: auto;
   }
 </style>
