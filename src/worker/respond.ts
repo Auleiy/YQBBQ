@@ -1,5 +1,4 @@
 import * as bodies from "../common/bodies"
-import type {PostCooldownResponse} from "../common/bodies";
 
 const headersJson = {
     "Content-Type": "application/json"
