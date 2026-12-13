@@ -13,6 +13,7 @@ import * as session from "../session";
 import * as messages from "../messages";
 import * as user from "../user";
 import * as windowing from "../windowing";
+import {toDate} from "../../common/conv";
 
 const props = defineProps<{
   data: message.MessageData;
@@ -22,6 +23,7 @@ const sender = ref(common_user.AnonymousUser);
 const loaded = ref(false);
 const isAdmin = computed(() => common_user.isAdmin(session.loggedUserData.value!.titles));
 const operable = computed(() => isAdmin.value || sender.value.id === session.loggedUserData.value?.id);
+const edited = computed(() => conv.toDate(props.data.last_edit_time).getTime() > 0)
 
 const contentHtml = computed(() => DOMPurify.sanitize(props.data.content));
 
@@ -45,29 +47,24 @@ async function deleteMessage() {
 <template>
   <Box>
     <div class="horizontal-flex">
-      <div class="information" v-if="loaded">
+      <span class="information" v-if="loaded">
         <HorizontalUserDisplayer :data="sender"/>
-      </div>
-      <div class="information" v-else>
+      </span>
+      <span class="information" v-else>
         加载中……
-      </div>
+      </span>
 
-      <div name="time">{{ conv.dateToString(data.create_time) }}</div>
-      <div v-if="isAdmin" name="op-only-sender-id" class="op-only">
-        sender: {{ sender.id }}
-      </div>
-
-      <div v-if="isAdmin" name="op-only-message-id" class="op-only">
-        message: {{ data.id }}
-      </div>
-
-      <div v-if="isAdmin" name="op-only-message-delete-user" class="op-only horizontal-flex interactable-color" style="gap: 0.1em;">
-        <i class="nf nf-cod-trash"/>
-        USER
-      </div>
+      <span>{{ conv.dateToString(data.create_time) }}</span>
+      <span v-if="isAdmin" name="op-only-sender-id" class="op-only">sender: {{ sender.id }}</span>
+      <span v-if="isAdmin" name="op-only-message-id" class="op-only">message: {{ data.id }}</span>
+      <span v-if="isAdmin" name="op-only-message-delete-user" class="op-only horizontal-flex interactable-color" style="gap: 0.1em;">
+        <i class="nf nf-cod-trash"/>USER
+      </span>
     </div>
 
     <div class="content" v-html="contentHtml"/>
+
+    <span v-if="edited" class="darken">编辑于{{ conv.dateToString(data.last_edit_time) }}</span>
 
     <div class="operations">
       <div v-if="operable" class="horizontal-flex interactable-color" @click="editMessage">
@@ -88,25 +85,30 @@ async function deleteMessage() {
 </template>
 
 <style scoped>
-  div.information {
-    display: flex;
-    align-items: center;
-    gap: 1em;
-  }
+div.information {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
 
-  div.operations {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 1em;
-  }
+div.operations {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1em;
+}
 
-  div.content {
-    overflow-wrap: anywhere;
-  }
+div.content {
+  overflow-wrap: anywhere;
+}
 
-  div.content :deep(img) {
-    max-width: 100%;
-    height: auto;
-  }
+div.content :deep(img) {
+  max-width: 100%;
+  height: auto;
+}
+
+.darken {
+  color: var(--color-inactive);
+  font-size: 75%;
+}
 </style>

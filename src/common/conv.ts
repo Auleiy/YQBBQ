@@ -29,7 +29,7 @@ export function getBoolean(v: unknown): boolean | null {
     return null;
 }
 
-function toDate(v: unknown): Date {
+export function toDate(v: unknown): Date {
     if (v instanceof Date) return v;
     if (typeof v === "number") return new Date(v);
     if (typeof v === "string") {

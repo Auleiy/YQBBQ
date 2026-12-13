@@ -52,6 +52,7 @@ export async function editMessage(id: number, content: string): Promise<boolean>
     if (res.success) {
         const m = messages.value.findIndex(m => m.id === id);
         messages.value[m].content = content;
+        messages.value[m].last_edit_time = new Date(Date.now());
     }
     return res.success;
 }

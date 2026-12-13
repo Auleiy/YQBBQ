@@ -8,6 +8,7 @@ export interface MessageData
     likes: number;
     anonymous: boolean;
     create_time: Date;
+    last_edit_time: Date;
 }
 
 export function MessageData(raw: Record<string, unknown>): MessageData
@@ -19,5 +20,6 @@ export function MessageData(raw: Record<string, unknown>): MessageData
         likes: conv.getNumber(raw["likes"]) ?? 0,
         anonymous: conv.getBoolean(raw["anonymous"]) ?? false,
         create_time: conv.getDate(raw["create_time"]) ?? new Date(0),
+        last_edit_time: conv.getDate(raw["last_edit_time"]) ?? new Date(-1),
     };
 }

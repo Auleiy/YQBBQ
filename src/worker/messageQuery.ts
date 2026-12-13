@@ -10,15 +10,15 @@ function mapMessageData(raw: Record<string, unknown>[]): types.MessageData[] {
     return raw.map(data => convertMessageData(data));
 }
 
-export async function getMessageNotLogged(env: Env, begin: number, count: number): Promise<types.MessageData[]>
-{
+export async function getMessageNotLogged(env: Env, begin: number, count: number): Promise<types.MessageData[]> {
     const { results } = await env.Main.prepare(`
             select m.id,
                 iif(m.anonymous = 1, -1, m.sender) as sender,
                 m.content,
                 m.likes,
                 m.anonymous,
-                m.create_time
+                m.create_time,
+                m.last_edit_time
             from messages m
             order by m.create_time desc
                 limit ? offset ?
@@ -29,15 +29,15 @@ export async function getMessageNotLogged(env: Env, begin: number, count: number
     return mapMessageData(results);
 }
 
-export async function getMessage(env: Env, id: number): Promise<types.MessageData | null>
-{
+export async function getMessage(env: Env, id: number): Promise<types.MessageData | null> {
     const result = await env.Main.prepare(`
         select m.id,
                iif(m.anonymous = 1, -1, m.sender) as sender,
                m.content,
                m.likes,
                m.anonymous,
-               m.create_time
+               m.create_time,
+               m.last_edit_time
         from messages m where m.id = ?
     `)
         .bind(id)
@@ -48,15 +48,15 @@ export async function getMessage(env: Env, id: number): Promise<types.MessageDat
     return null;
 }
 
-export async function getMessageNoAnonymous(env: Env, id: number): Promise<types.MessageData | null>
-{
+export async function getMessageNoAnonymous(env: Env, id: number): Promise<types.MessageData | null> {
     const result = await env.Main.prepare(`
         select m.id,
                m.sender,
                m.content,
                m.likes,
                m.anonymous,
-               m.create_time
+               m.create_time,
+               m.last_edit_time
         from messages m where m.id = ?
     `)
         .bind(id)
@@ -67,8 +67,7 @@ export async function getMessageNoAnonymous(env: Env, id: number): Promise<types
     return null;
 }
 
-export async function postMessage(env: Env, sender: number, content: string, anonymous: boolean): Promise<types.MessageData[]>
-{
+export async function postMessage(env: Env, sender: number, content: string, anonymous: boolean): Promise<types.MessageData[]> {
     const { results } = await env.Main.prepare(`
         insert into messages
             (sender, content, anonymous) values (?, ?, ?)
@@ -77,7 +76,8 @@ export async function postMessage(env: Env, sender: number, content: string, ano
             content,
             likes,
             anonymous,
-            create_time
+            create_time,
+            last_edit_time
     `)
         .bind(sender, content, anonymous ? 1 : 0)
         .all();
@@ -85,8 +85,7 @@ export async function postMessage(env: Env, sender: number, content: string, ano
     return mapMessageData(results);
 }
 
-export async function deleteMessage(env: Env, id: number): Promise<void>
-{
+export async function deleteMessage(env: Env, id: number): Promise<void> {
     await env.Main.prepare(`
         delete from messages where id = ?
     `)
@@ -94,11 +93,10 @@ export async function deleteMessage(env: Env, id: number): Promise<void>
         .run();
 }
 
-export async function editMessage(env: Env, id: number, content: string): Promise<void>
-{
+export async function editMessage(env: Env, id: number, content: string): Promise<void> {
     await env.Main.prepare(`
-        update messages set content = ? where id = ?
+        update messages set content = ?, last_edit_time = ? where id = ?
     `)
-        .bind(content, id)
+        .bind(content, Date.now(), id)
         .run();
 }
