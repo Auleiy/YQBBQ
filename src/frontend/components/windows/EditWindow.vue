@@ -4,10 +4,7 @@
 import {ref} from "vue";
 
 import * as windowing from "../../windowing";
-import * as api from "../../api";
 import * as toasts from "../../toasts.ts"
-import * as session from "../../session";
-import * as resulting from "../../../common/resulting";
 import * as message from "../../../common/message";
 import * as messages from "../../messages";
 import type {MessageData} from "../../../common/message";

@@ -4,7 +4,6 @@ import * as messageQuery from "../messageQuery";
 import * as userQuery from "../userQuery";
 import * as auth from "../auth";
 import * as respond from "../respond";
-import {editMessage, getMessageNoAnonymous} from "../messageQuery";
 
 const cooldownTime: number = 30_000;
 

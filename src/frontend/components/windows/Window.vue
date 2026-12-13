@@ -36,6 +36,7 @@ provideWindowContext(props.wid);
   </Transition>
 </template>
 
+<!--suppress CssUnusedSymbol -->
 <style scoped>
 .background {
   background: #0000001F;
