@@ -6,7 +6,7 @@ import * as auth from "../auth";
 import * as respond from "../respond";
 
 export default {
-    async messages(request: Request, env: Env): Promise<Response> {
+    async message(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "GET":
                 const params = new URL(request.url).searchParams;
@@ -16,7 +16,7 @@ export default {
 
                 const token = auth.extractAuthorizationToken(request.headers);
 
-                let body: bodies.MessagesResponse;
+                let body: bodies.GetMessageResponse;
                 if (token)
                     body = {
                         messages: await messageQuery.getMessageNotLogged(env, begin, count)
@@ -44,7 +44,7 @@ export default {
                 const user = await userQuery.getUserById(env, id);
                 if (!user) return respond.userNotFound();
 
-                let body: bodies.UserResponse = {
+                let body: bodies.GetUserResponse = {
                     userData: user
                 };
 
@@ -64,7 +64,7 @@ export default {
                 const userId = await auth.resolveToken(env, token);
                 if (!userId) return respond.unauthorized();
 
-                let body: bodies.WhoAmIResponse = {
+                let body: bodies.GetWhoAmIResponse = {
                     userId
                 };
 
@@ -78,7 +78,7 @@ export default {
     async login(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "POST":
-                const body = await request.json<bodies.LoginRequest>();
+                const body = await request.json<bodies.PostLoginRequest>();
 
                 const user = await userQuery.getUserByName(env, body.userName);
                 if (!user) return respond.incorrectUserNameOrPassword();
@@ -91,7 +91,7 @@ export default {
 
                 const token = await auth.createToken(env, user.id);
 
-                const responseData: bodies.LoginResponse = {
+                const responseData: bodies.PostLoginResponse = {
                     token
                 };
 
@@ -105,7 +105,7 @@ export default {
     async register(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "POST":
-                const body = await request.json<bodies.RegisterRequest>();
+                const body = await request.json<bodies.PostRegisterRequest>();
 
                 if (await userQuery.getUserIdByName(env, body.userName)) return respond.userNameAlreadyExists();
 

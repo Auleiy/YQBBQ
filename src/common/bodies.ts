@@ -12,32 +12,28 @@ export interface UrlParamNotProvidedResponse extends ErrorResponse {
     paramName: string;
 }
 
-export interface MessagesResponse {
+export interface GetMessageResponse {
     messages: MessageData[];
 }
 
-export interface UserResponse {
+export interface GetUserResponse {
     userData: UserData;
 }
 
-export interface WhoAmIResponse {
+export interface GetWhoAmIResponse {
     userId: number;
 }
 
-export interface LoginRequest {
+export interface PostLoginRequest {
     userName: string;
     password: string;
 }
 
-export interface LoginResponse {
+export interface PostLoginResponse {
     token: string;
 }
 
-export interface RegisterRequest {
+export interface PostRegisterRequest {
     userName: string;
     password: string;
-}
-
-export interface LogoutRequest {
-    token: string;
 }

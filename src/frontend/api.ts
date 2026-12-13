@@ -2,7 +2,7 @@ import * as bodies from "../common/bodies";
 import * as result from "../common/resulting";
 import {session} from "./session";
 
-let userMap: Map<number, Promise<result.Result<bodies.UserResponse>>> = new Map();
+let userMap: Map<number, Promise<result.Result<bodies.GetUserResponse>>> = new Map();
 
 async function get<TResponse>(url: string): Promise<result.Result<TResponse>> {
     const headers: Headers = new Headers();
@@ -43,32 +43,32 @@ async function processResponse<TResponse>(res: Response): Promise<result.Result<
     return result.FailResult(await res.json() as bodies.ErrorResponse);
 }
 
-export async function getMessages(): Promise<result.Result<bodies.MessagesResponse>>
+export async function getMessage(): Promise<result.Result<bodies.GetMessageResponse>>
 {
-    return get("/api/v1/messages");
+    return get("/api/v1/message");
 }
 
-export async function getUserData(id: number): Promise<result.Result<bodies.UserResponse>> {
+export async function getUserData(id: number): Promise<result.Result<bodies.GetUserResponse>> {
     const mapped = userMap.get(id);
     if (mapped)
         return mapped;
 
-    const res = get<bodies.UserResponse>(`/api/v1/user?id=${id}`);
+    const res = get<bodies.GetUserResponse>(`/api/v1/user?id=${id}`);
     userMap.set(id, res);
     return res;
 }
 
-export async function getWhoAmI(): Promise<result.Result<bodies.WhoAmIResponse>> {
-    return get<bodies.WhoAmIResponse>("/api/v1/whoami");
+export async function getWhoAmI(): Promise<result.Result<bodies.GetWhoAmIResponse>> {
+    return get<bodies.GetWhoAmIResponse>("/api/v1/whoami");
 }
 
-export async function login(userName: string, password: string): Promise<result.Result<bodies.LoginResponse>> {
-    const body: bodies.LoginRequest = {
+export async function login(userName: string, password: string): Promise<result.Result<bodies.PostLoginResponse>> {
+    const body: bodies.PostLoginRequest = {
         userName,
         password
     };
 
-    return post<bodies.LoginRequest, bodies.LoginResponse>("/api/v1/login", body);
+    return post<bodies.PostLoginRequest, bodies.PostLoginResponse>("/api/v1/login", body);
 }
 
 export async function logout(): Promise<result.Result<undefined>> {
@@ -76,10 +76,10 @@ export async function logout(): Promise<result.Result<undefined>> {
 }
 
 export async function register(userName: string, password: string): Promise<result.Result<undefined>> {
-    const body: bodies.RegisterRequest = {
+    const body: bodies.PostRegisterRequest = {
         userName,
         password
     };
 
-    return post<bodies.RegisterRequest, undefined>("/api/v1/register", body);
+    return post<bodies.PostRegisterRequest, undefined>("/api/v1/register", body);
 }

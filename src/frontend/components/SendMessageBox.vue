@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import Box from "./Box.vue";
 import LabelGrid from "./LabelGrid.vue";
+import {ref} from "vue";
+
+const message = ref("");
 </script>
 
 <template>
@@ -9,12 +12,22 @@ import LabelGrid from "./LabelGrid.vue";
       <span style="align-self: start">内容：</span>
       <textarea rows="8"/>
       <span>匿名：</span>
-      <input class="checkbox nf" type="checkbox">
+      <div class="split">
+        <input class="checkbox nf" type="checkbox">
+        <span>{{ message }}</span>
+        <button>发送</button>
+      </div>
     </LabelGrid>
   </Box>
 </template>
 
 <style scoped>
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  align-items: center;
+}
+
 textarea {
   width: 100%;
   resize: none;

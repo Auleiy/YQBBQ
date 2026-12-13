@@ -12,14 +12,14 @@ import LogoutWindow from "./components/windows/LogoutWindow.vue";
 import {ref, onMounted} from "vue";
 
 import * as Types from "../common/types";
-import {getMessages} from "./api";
+import {getMessage} from "./api";
 import {syncUserData} from "./session";
 
 const messages = ref<Types.MessageData[]>([]);
 
 onMounted(async () => {
   await syncUserData();
-  messages.value = (await getMessages()).response!.messages;
+  messages.value = (await getMessage()).response!.messages;
 });
 </script>
 
