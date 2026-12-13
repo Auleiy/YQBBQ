@@ -35,21 +35,28 @@ export default {
                 const userId = await auth.resolveAuthorizationToken(env, request.headers);
                 if (!userId) return respond.unauthorized();
 
-                const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
-                const elapsedSeconds = Date.now() - lastMessageTime.getTime();
+                const titles = (await userQuery.getUserTitles(env, userId))!;
+                const isAdmin = titles.includes(1);
 
-                if (elapsedSeconds < cooldownTime) {
-                    return respond.coolDown(cooldownTime - elapsedSeconds)
+                if (!isAdmin) /* 管理员 */ {
+                    const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
+                    const elapsedSeconds = Date.now() - lastMessageTime.getTime();
+
+                    if (elapsedSeconds < cooldownTime) {
+                        return respond.coolDown(cooldownTime - elapsedSeconds)
+                    }
                 }
 
                 const reqBody = await request.json<bodies.PostMessageRequest>();
 
                 const messages = await messageQuery.postMessage(env, userId, reqBody.content, reqBody.anonymous);
-                await userQuery.setUserLastMessageTime(env, userId);
+
+                if (!isAdmin)
+                    await userQuery.setUserLastMessageTime(env, userId);
 
                 let resBody: bodies.PostMessageResponse = {
                     messages,
-                    cooldownTime
+                    cooldownTime: isAdmin ? 0 : cooldownTime
                 };
 
                 return respond.successData(resBody);
@@ -102,12 +109,18 @@ export default {
                 const userId = await auth.resolveAuthorizationToken(env, request.headers);
                 if (!userId) return respond.unauthorized();
 
-                const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
-                const elapsedSeconds = Date.now() - lastMessageTime.getTime();
+                const titles = (await userQuery.getUserTitles(env, userId))!;
+                const isAdmin = titles.includes(1);
 
-                let body: bodies.GetCooldownTimeResponse = {
-                    cooldownTime: cooldownTime - elapsedSeconds
-                };
+                let body: bodies.GetCooldownTimeResponse;
+                if (isAdmin)
+                    body = { cooldownTime: 0 };
+                else {
+                    const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
+                    const elapsedSeconds = Date.now() - lastMessageTime.getTime();
+
+                    body = { cooldownTime: cooldownTime - elapsedSeconds };
+                }
 
                 return respond.successData(body);
 
