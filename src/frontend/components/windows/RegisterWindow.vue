@@ -6,7 +6,7 @@ import {ref} from "vue";
 import {closeWindow, openWindow} from "../../windowing"
 import {register} from "../../api";
 import * as resulting from "../../../common/resulting.ts";
-import * as toasts from "../../toast.ts";
+import * as toasts from "../../toasts.ts";
 
 const userName = ref<HTMLInputElement>();
 const password = ref<HTMLInputElement>();

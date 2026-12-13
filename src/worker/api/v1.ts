@@ -4,20 +4,22 @@ import * as messageQuery from "../messageQuery";
 import * as userQuery from "../userQuery";
 import * as auth from "../auth";
 import * as respond from "../respond";
+import {urlParamNotProvided} from "../respond";
+import {deleteMessage} from "../messageQuery";
 
 export default {
     async message(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
-            case "GET":
+            case "GET": {
                 const params = new URL(request.url).searchParams;
 
                 const begin = conv.getNumber(params.get("begin")) ?? 0;
                 const count = conv.getNumber(params.get("count")) ?? 20;
 
-                const token = auth.extractAuthorizationToken(request.headers);
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
 
                 let body: bodies.GetMessageResponse;
-                if (token)
+                if (userId)
                     body = {
                         messages: await messageQuery.getMessageNotLogged(env, begin, count)
                     };
@@ -27,9 +29,38 @@ export default {
                     };
 
                 return respond.successData(body);
+            }
+
+            case "POST": {
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
+
+                const reqBody = await request.json<bodies.PostMessageRequest>();
+
+                const messages = await messageQuery.postMessage(env, userId, reqBody.content, reqBody.anonymous);
+                let resBody: bodies.GetMessageResponse = {
+                    messages
+                };
+
+                return respond.successData(resBody);
+            }
+
+            case "DELETE": {
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
+
+                const params = new URL(request.url).searchParams;
+
+                const id = conv.getNumber(params.get("id"));
+                if (!id) return urlParamNotProvided("id");
+
+                await deleteMessage(env, id);
+
+                return respond.success();
+            }
 
             default:
-                return respond.methodNotAllowed("GET");
+                return respond.methodNotAllowed("GET, POST");
         }
     },
 
@@ -58,10 +89,7 @@ export default {
     async whoami(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "GET":
-                const token = auth.extractAuthorizationToken(request.headers);
-                if (!token) return respond.unauthorized();
-
-                const userId = await auth.resolveToken(env, token);
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
                 if (!userId) return respond.unauthorized();
 
                 let body: bodies.GetWhoAmIResponse = {
@@ -123,13 +151,8 @@ export default {
     async logout(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "GET":
-                const token = auth.extractAuthorizationToken(request.headers);
-                if (!token) return respond.unauthorized();
-
-                const user = await auth.resolveToken(env, token);
-                if (!user) return respond.unauthorized();
-
-                await auth.revokeToken(env, token);
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
 
                 return respond.success();
 

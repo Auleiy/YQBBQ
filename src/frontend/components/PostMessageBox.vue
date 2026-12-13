@@ -1,21 +1,37 @@
 <script setup lang="ts">
 import Box from "./Box.vue";
 import LabelGrid from "./LabelGrid.vue";
+
 import {ref} from "vue";
 
-const message = ref("");
+import * as resulting from "../../common/resulting"
+import * as toasts from "../toasts"
+import * as messages from "../messages"
+
+const warnMessage = ref<string>("");
+const content = ref<string>("")
+const anonymous = ref<boolean>(false)
+
+function post() {
+  if (content.value.trim() === "") {
+    toasts.createToastError(resulting.messages.empty_content, 3);
+    return;
+  }
+
+  messages.postMessage(content.value, anonymous.value);
+}
 </script>
 
 <template>
   <Box>
     <LabelGrid>
       <span style="align-self: start">内容：</span>
-      <textarea rows="8"/>
+      <textarea rows="8" v-model="content"/>
       <span>匿名：</span>
       <div class="split">
-        <input class="checkbox nf" type="checkbox">
-        <span>{{ message }}</span>
-        <button>发送</button>
+        <input class="checkbox nf" type="checkbox" v-model="anonymous">
+        <span>{{ warnMessage }}</span>
+        <button @click="post">发送</button>
       </div>
     </LabelGrid>
   </Box>

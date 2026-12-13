@@ -4,29 +4,36 @@ import {session} from "./session";
 
 let userMap: Map<number, Promise<result.Result<bodies.GetUserResponse>>> = new Map();
 
-async function get<TResponse>(url: string): Promise<result.Result<TResponse>> {
+function makeHeaders(): Headers {
     const headers: Headers = new Headers();
     if (session.loggedToken) {
         headers.append("Authorization", `Bearer ${session.loggedToken}`);
     }
+    return headers;
+}
 
+async function GET<TResponse>(url: string): Promise<result.Result<TResponse>> {
     const res = await fetch(url, {
-        headers
+        headers: makeHeaders()
     });
 
     return processResponse(res);
 }
 
-async function post<TRequest, TResponse>(url: string, request: TRequest): Promise<result.Result<TResponse>> {
-    const headers: Headers = new Headers();
-    if (session.loggedToken) {
-        headers.append("Authorization", `Bearer ${session.loggedToken}`);
-    }
-
+async function POST<TRequest, TResponse>(url: string, request: TRequest): Promise<result.Result<TResponse>> {
     const res = await fetch(url, {
         method: "POST",
-        headers,
+        headers: makeHeaders(),
         body: JSON.stringify(request)
+    });
+
+    return processResponse(res);
+}
+
+async function DELETE<TResponse>(url: string): Promise<result.Result<TResponse>> {
+    const res = await fetch(url, {
+        method: "DELETE",
+        headers: makeHeaders()
     });
 
     return processResponse(res);
@@ -43,23 +50,39 @@ async function processResponse<TResponse>(res: Response): Promise<result.Result<
     return result.FailResult(await res.json() as bodies.ErrorResponse);
 }
 
-export async function getMessage(): Promise<result.Result<bodies.GetMessageResponse>>
+export async function getMessage(begin: number, count: number): Promise<result.Result<bodies.GetMessageResponse>>
 {
-    return get("/api/v1/message");
+    return GET(`/api/v1/message?begin=${begin}&count=${count}`);
 }
+
+export async function postMessage(content: string, anonymous: boolean): Promise<result.Result<bodies.GetMessageResponse>>
+{
+    const body: bodies.PostMessageRequest = {
+        content,
+        anonymous
+    };
+
+    return POST("/api/v1/message", body);
+}
+
+export async function deleteMessage(id: number): Promise<result.Result<undefined>>
+{
+    return DELETE(`/api/v1/message?id=${id}`);
+}
+
 
 export async function getUserData(id: number): Promise<result.Result<bodies.GetUserResponse>> {
     const mapped = userMap.get(id);
     if (mapped)
         return mapped;
 
-    const res = get<bodies.GetUserResponse>(`/api/v1/user?id=${id}`);
+    const res: Promise<result.Result<bodies.GetUserResponse>> = GET(`/api/v1/user?id=${id}`);
     userMap.set(id, res);
     return res;
 }
 
 export async function getWhoAmI(): Promise<result.Result<bodies.GetWhoAmIResponse>> {
-    return get<bodies.GetWhoAmIResponse>("/api/v1/whoami");
+    return GET("/api/v1/whoami");
 }
 
 export async function login(userName: string, password: string): Promise<result.Result<bodies.PostLoginResponse>> {
@@ -68,11 +91,11 @@ export async function login(userName: string, password: string): Promise<result.
         password
     };
 
-    return post<bodies.PostLoginRequest, bodies.PostLoginResponse>("/api/v1/login", body);
+    return POST("/api/v1/login", body);
 }
 
 export async function logout(): Promise<result.Result<undefined>> {
-    return get("/api/v1/logout");
+    return GET("/api/v1/logout");
 }
 
 export async function register(userName: string, password: string): Promise<result.Result<undefined>> {
@@ -81,5 +104,5 @@ export async function register(userName: string, password: string): Promise<resu
         password
     };
 
-    return post<bodies.PostRegisterRequest, undefined>("/api/v1/register", body);
+    return POST("/api/v1/register", body);
 }

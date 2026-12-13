@@ -11,6 +11,7 @@ import {getUserData} from "../api";
 import {dateToString} from "../../common/conv";
 import {isAdmin} from "../../common/user";
 import {session} from "../session";
+import * as messages from "../messages";
 
 const props = defineProps<{
   data: MessageData;
@@ -27,6 +28,10 @@ watchEffect(async () => {
 
   loaded.value = true;
 });
+
+async function deleteMessage() {
+  await messages.deleteMessage(props.data.id);
+}
 </script>
 
 <template>
@@ -64,7 +69,7 @@ watchEffect(async () => {
       <div class="horizontal-flex interactable-color">
         <i class="nf nf-cod-edit"/>
       </div>
-      <div class="horizontal-flex interactable-color">
+      <div class="horizontal-flex interactable-color" @click="deleteMessage">
         <i class="nf nf-cod-trash"/>
       </div>
       <div class="horizontal-flex interactable-color">

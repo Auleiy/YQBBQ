@@ -16,6 +16,11 @@ export interface GetMessageResponse {
     messages: MessageData[];
 }
 
+export interface PostMessageRequest {
+    content: string;
+    anonymous: boolean;
+}
+
 export interface GetUserResponse {
     userData: UserData;
 }

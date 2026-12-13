@@ -9,7 +9,8 @@ export const messages: Record<string, string> = {
     empty_confirm_password: "确认密码为空",
     password_confirm_mismatch: "确认密码与密码不匹配",
     incorrect_username_or_password: "用户名或密码错误",
-    user_name_already_exists: "用户名已存在"
+    user_name_already_exists: "用户名已存在",
+    empty_content: "内容为空"
 }
 
 export interface Result<T> {
