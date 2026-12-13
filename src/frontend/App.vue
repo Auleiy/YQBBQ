@@ -8,13 +8,14 @@ import RegisterWindow from "./components/windows/RegisterWindow.vue";
 import LoginWindow from "./components/windows/LoginWindow.vue";
 import ToastContainer from "./components/toast/ToastContainer.vue";
 import LogoutWindow from "./components/windows/LogoutWindow.vue";
-import EditWindow from "./components/windows/EditWindow.vue";
+import EditMessageWindow from "./components/windows/EditMessageWindow.vue";
 
 import {ref, onMounted, onUnmounted} from "vue";
 
 import * as messages from "./messages";
 import * as session from "./session";
 import HorizontalSplit from "./components/HorizontalSplit.vue";
+import DeleteMessageWindow from "./components/windows/DeleteMessageWindow.vue";
 
 const msg = messages.messages;
 
@@ -89,8 +90,11 @@ function handleOrientationChange(e: MediaQueryListEvent | MediaQueryList) {
   <Window title="退出登录" wid="logout">
     <LogoutWindow/>
   </Window>
-  <Window title="编辑消息" wid="edit" width="clamp(320px, 60vw, 960px)" height="60vh">
-    <EditWindow/>
+  <Window title="编辑消息" wid="editMessage" width="clamp(320px, 60vw, 960px)" height="60vh">
+    <EditMessageWindow/>
+  </Window>
+  <Window title="删除消息" wid="deleteMessage">
+    <DeleteMessageWindow/>
   </Window>
 
   <ToastContainer/>

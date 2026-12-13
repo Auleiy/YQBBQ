@@ -24,7 +24,7 @@ async function submitClicked() {
   if (result) toasts.createToastPass("修改消息成功！", 3);
   else toasts.createToastError("修改消息失败", 3);
 
-  windowing.closeWindow("edit")
+  windowing.closeWindow("editMessage")
 }
 </script>
 
