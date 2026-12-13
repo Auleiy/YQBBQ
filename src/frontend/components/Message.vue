@@ -6,25 +6,26 @@ import {computed, ref, watchEffect} from "vue";
 
 import DOMPurify from "dompurify";
 
-import {AnonymousUser, type MessageData} from "../../common/types";
-import {getUserData} from "../api";
-import {dateToString} from "../../common/conv";
-import {isAdmin} from "../../common/user";
-import {session} from "../session";
+import * as message from "../../common/message.ts";
+import * as conv from "../../common/conv";
+import * as common_user from "../../common/user";
+import * as session from "../session";
 import * as messages from "../messages";
+import * as user from "../user";
 
 const props = defineProps<{
-  data: MessageData;
+  data: message.MessageData;
 }>();
 
-const sender = ref(AnonymousUser);
+const sender = ref(common_user.AnonymousUser);
 const loaded = ref(false);
+const isAdmin = computed(() => common_user.isAdmin(session.loggedUserData.value));
 
 const contentHtml = computed(() => DOMPurify.sanitize(props.data.content));
 
 watchEffect(async () => {
   if (!props.data.anonymous)
-    sender.value = (await getUserData(props.data.sender)).response!.userData;
+    sender.value = (await user.getUserData(props.data.sender)).response!.userData;
 
   loaded.value = true;
 });
@@ -44,16 +45,16 @@ async function deleteMessage() {
         加载中……
       </div>
 
-      <div name="time">{{ dateToString(data.create_time) }}</div>
-      <div v-if="isAdmin(session.loggedUserData)" name="op-only-sender-id" class="op-only">
+      <div name="time">{{ conv.dateToString(data.create_time) }}</div>
+      <div v-if="isAdmin" name="op-only-sender-id" class="op-only">
         sender: {{ sender.id }}
       </div>
 
-      <div v-if="isAdmin(session.loggedUserData)" name="op-only-message-id" class="op-only">
+      <div v-if="isAdmin" name="op-only-message-id" class="op-only">
         message: {{ data.id }}
       </div>
 
-      <div v-if="isAdmin(session.loggedUserData)" name="op-only-message-delete-user" class="op-only horizontal-flex interactable-color" style="gap: 0.1em;">
+      <div v-if="isAdmin" name="op-only-message-delete-user" class="op-only horizontal-flex interactable-color" style="gap: 0.1em;">
         <i class="nf nf-cod-trash"/>
         USER
       </div>

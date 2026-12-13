@@ -1,6 +1,7 @@
 import {reactive} from "vue";
 
 const iconInfo = "nf-cod-info";
+const iconWarning = "nf-cod-warning";
 const iconPass = "nf-cod-pass";
 const iconError = "nf-cod-error";
 
@@ -27,6 +28,10 @@ export function createToast(icon: string, message: string, duration: number): To
 
 export function createToastInfo(message: string, duration: number): ToastData {
     return createToast(iconInfo, message, duration);
+}
+
+export function createToastWarning(message: string, duration: number): ToastData {
+    return createToast(iconWarning, message, duration);
 }
 
 export function createToastPass(message: string, duration: number): ToastData {

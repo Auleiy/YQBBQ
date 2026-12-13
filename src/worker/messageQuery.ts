@@ -1,4 +1,4 @@
-import * as types from "../common/types";
+import * as types from "../common/message";
 
 const MaxCount: number = 40;
 
@@ -10,7 +10,7 @@ export async function getMessageNotLogged(env: Env, begin: number, count: number
 {
     const { results } = await env.Main.prepare(`
             select m.id,
-                iif(m.anonymous = 1, null, m.sender) as sender,
+                iif(m.anonymous = 1, -1, m.sender) as sender,
                 m.content,
                 m.likes,
                 m.anonymous,

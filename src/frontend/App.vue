@@ -26,7 +26,7 @@ onMounted(async () => {
   await session.syncUserData();
 
   observer = new IntersectionObserver(async (entries) => {
-    if (entries[0].isIntersecting && !messages.busy) {
+    if (entries[0].isIntersecting && !messages.loadingBusy) {
       const result = await messages.loadNextMessages(loadCount);
       if (result < loadCount)
         finished.value = true;

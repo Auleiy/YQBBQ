@@ -1,23 +1,25 @@
 import {ref} from "vue";
 
-import * as types from "../common/types"
-import * as api from "./api.ts";
+import * as types from "../common/message"
+import * as api from "./api";
+import * as session from "./session";
+import type {PostCooldownResponse} from "../common/bodies";
 
 export const messages = ref<types.MessageData[]>([]);
 const loadedMessageIds = new Set<number>();
-export let busy: boolean = false;
+export let loadingBusy: boolean = false;
 
 export async function loadMessages(begin: number, count: number): Promise<number> {
-    busy = true;
+    loadingBusy = true;
     const newMessages = (await api.getMessage(begin, count)).response?.messages;
 
     if (!newMessages || newMessages.length === 0) {
-        busy = false;
+        loadingBusy = false;
         return 0;
     }
 
     const result = pushMessages(newMessages);
-    busy = false;
+    loadingBusy = false;
     return result;
 }
 
@@ -29,10 +31,21 @@ export async function loadNextMessages(count: number): Promise<number> {
 }
 
 export async function postMessage(content: string, anonymous: boolean): Promise<number> {
-    const newMessages = (await api.postMessage(content, anonymous)).response?.messages;
-    if (!newMessages || newMessages.length === 0) return 0;
+    session.remainingCooldown.value = 0.1;
 
-    return insertMessagesStart(newMessages);
+    const res = await api.postMessage(content, anonymous);
+    if (!res) return 0;
+
+    if (res.success) {
+        const newMessages = res.response!.messages;
+        if (newMessages.length === 0) return 0;
+
+        session.remainingCooldown.value = res.response!.cooldownTime;
+        return insertMessagesStart(newMessages);
+    } else {
+        session.remainingCooldown.value = (res.error as PostCooldownResponse).cooldownTime;
+        return 0;
+    }
 }
 
 export async function deleteMessage(id: number): Promise<void> {

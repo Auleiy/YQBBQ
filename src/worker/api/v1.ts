@@ -4,8 +4,8 @@ import * as messageQuery from "../messageQuery";
 import * as userQuery from "../userQuery";
 import * as auth from "../auth";
 import * as respond from "../respond";
-import {urlParamNotProvided} from "../respond";
-import {deleteMessage} from "../messageQuery";
+
+const cooldownTime: number = 30_000;
 
 export default {
     async message(request: Request, env: Env): Promise<Response> {
@@ -35,11 +35,21 @@ export default {
                 const userId = await auth.resolveAuthorizationToken(env, request.headers);
                 if (!userId) return respond.unauthorized();
 
+                const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
+                const elapsedSeconds = Date.now() - lastMessageTime.getTime();
+
+                if (elapsedSeconds < cooldownTime) {
+                    return respond.coolDown(cooldownTime - elapsedSeconds)
+                }
+
                 const reqBody = await request.json<bodies.PostMessageRequest>();
 
                 const messages = await messageQuery.postMessage(env, userId, reqBody.content, reqBody.anonymous);
-                let resBody: bodies.GetMessageResponse = {
-                    messages
+                await userQuery.setUserLastMessageTime(env, userId);
+
+                let resBody: bodies.PostMessageResponse = {
+                    messages,
+                    cooldownTime
                 };
 
                 return respond.successData(resBody);
@@ -52,9 +62,9 @@ export default {
                 const params = new URL(request.url).searchParams;
 
                 const id = conv.getNumber(params.get("id"));
-                if (!id) return urlParamNotProvided("id");
+                if (!id) return respond.urlParamNotProvided("id");
 
-                await deleteMessage(env, id);
+                await messageQuery.deleteMessage(env, id);
 
                 return respond.success();
             }
@@ -77,6 +87,26 @@ export default {
 
                 let body: bodies.GetUserResponse = {
                     userData: user
+                };
+
+                return respond.successData(body);
+
+            default:
+                return respond.methodNotAllowed("GET");
+        }
+    },
+
+    async cooldownTime(request: Request, env: Env): Promise<Response> {
+        switch (request.method) {
+            case "GET":
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
+
+                const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
+                const elapsedSeconds = Date.now() - lastMessageTime.getTime();
+
+                let body: bodies.GetCooldownTimeResponse = {
+                    cooldownTime: cooldownTime - elapsedSeconds
                 };
 
                 return respond.successData(body);
