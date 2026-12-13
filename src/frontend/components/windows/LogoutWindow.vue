@@ -5,7 +5,7 @@ import * as toasts from "../../toasts.ts"
 import * as session from "../../session";
 import * as resulting from "../../../common/resulting";
 
-async function logoutClicked(e: MouseEvent) {
+async function logoutClicked() {
   const result = await api.logout();
   if (result.success) {
     toasts.createToastPass(resulting.messages.logout_success, 3);

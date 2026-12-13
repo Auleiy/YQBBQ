@@ -12,12 +12,12 @@ const userName = ref<HTMLInputElement>();
 const password = ref<HTMLInputElement>();
 const confirmPassword = ref<HTMLInputElement>();
 
-function openLogin(e: MouseEvent) {
+function openLogin() {
   openWindow("login");
   closeWindow("register")
 }
 
-async function registerClicked(e: MouseEvent) {
+async function registerClicked() {
   const userNameValue = userName.value?.value.trim() ?? "";
   const passwordValue = password.value?.value.trim() ?? "";
   const confirmPasswordValue = confirmPassword.value?.value.trim() ?? "";

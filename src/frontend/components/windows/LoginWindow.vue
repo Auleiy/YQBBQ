@@ -12,12 +12,12 @@ import * as resulting from "../../../common/resulting";
 const userName = ref<HTMLInputElement>();
 const password = ref<HTMLInputElement>();
 
-function openRegister(e: MouseEvent) {
+function openRegister() {
   windowing.openWindow("register");
   windowing.closeWindow("login");
 }
 
-async function loginClicked(e: MouseEvent) {
+async function loginClicked() {
   const userNameValue = userName.value?.value.trim() ?? "";
   const passwordValue = password.value?.value.trim() ?? "";
 

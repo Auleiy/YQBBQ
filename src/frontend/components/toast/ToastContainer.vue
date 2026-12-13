@@ -15,6 +15,7 @@ import * as toast from "../../toasts.ts";
   </TransitionGroup>
 </template>
 
+<!--suppress CssUnusedSymbol -->
 <style scoped>
 .toast-container {
   z-index: 1;

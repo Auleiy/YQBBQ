@@ -37,6 +37,7 @@ onUnmounted(() => {
   </div>
 </template>
 
+<!--suppress CssUnusedSymbol -->
 <style scoped>
 .toast {
   background-color: var(--bg-3);
