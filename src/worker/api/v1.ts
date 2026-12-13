@@ -35,10 +35,9 @@ export default {
                 const userId = await auth.resolveAuthorizationToken(env, request.headers);
                 if (!userId) return respond.unauthorized();
 
-                const titles = (await userQuery.getUserTitles(env, userId))!;
-                const isAdmin = titles.includes(1);
+                const isAdmin = await userQuery.isAdmin(env, userId);
 
-                if (!isAdmin) /* 管理员 */ {
+                if (!isAdmin) {
                     const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
                     const elapsedSeconds = Date.now() - lastMessageTime.getTime();
 
@@ -70,6 +69,12 @@ export default {
 
                 const id = conv.getNumber(params.get("id"));
                 if (!id) return respond.urlParamNotProvided("id");
+
+                const message = await messageQuery.getMessage(env, id);
+
+                const isAdmin = await userQuery.isAdmin(env, userId);
+                if (!isAdmin && message?.sender != userId)
+                    return respond.unauthorized();
 
                 await messageQuery.deleteMessage(env, id);
 
@@ -109,8 +114,7 @@ export default {
                 const userId = await auth.resolveAuthorizationToken(env, request.headers);
                 if (!userId) return respond.unauthorized();
 
-                const titles = (await userQuery.getUserTitles(env, userId))!;
-                const isAdmin = titles.includes(1);
+                const isAdmin = await userQuery.isAdmin(env, userId);
 
                 let body: bodies.GetCooldownTimeResponse;
                 if (isAdmin)

@@ -2,8 +2,12 @@ import * as types from "../common/message";
 
 const MaxCount: number = 40;
 
+function convertMessageData(raw: Record<string, unknown>): types.MessageData {
+    return types.MessageData(raw);
+}
+
 function mapMessageData(raw: Record<string, unknown>[]): types.MessageData[] {
-    return raw.map(data => types.MessageData(data));
+    return raw.map(data => convertMessageData(data));
 }
 
 export async function getMessageNotLogged(env: Env, begin: number, count: number): Promise<types.MessageData[]>
@@ -23,6 +27,25 @@ export async function getMessageNotLogged(env: Env, begin: number, count: number
         .all();
 
     return mapMessageData(results);
+}
+
+export async function getMessage(env: Env, id: number): Promise<types.MessageData | null>
+{
+    const result = await env.Main.prepare(`
+        select m.id,
+               iif(m.anonymous = 1, -1, m.sender) as sender,
+               m.content,
+               m.likes,
+               m.anonymous,
+               m.create_time
+        from messages m where m.id = ?
+    `)
+        .bind(id)
+        .first();
+
+    if (result)
+        return convertMessageData(result);
+    return null;
 }
 
 export async function postMessage(env: Env, sender: number, content: string, anonymous: boolean): Promise<types.MessageData[]>

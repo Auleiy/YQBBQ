@@ -56,6 +56,10 @@ export async function getUserTitles(env: Env, id: number): Promise<number[] | nu
     return results.map(t => t.title_id as number);
 }
 
+export async function isAdmin(env: Env, id: number): Promise<boolean> {
+    return (await getUserTitles(env, id))?.includes(1) ?? false; // 1: 管理员
+}
+
 export async function getUserPasswordHash(env: Env, id: number): Promise<string | null>
 {
     const password = await env.Main.prepare(`

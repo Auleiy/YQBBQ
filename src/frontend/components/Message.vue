@@ -20,6 +20,7 @@ const props = defineProps<{
 const sender = ref(common_user.AnonymousUser);
 const loaded = ref(false);
 const isAdmin = computed(() => common_user.isAdmin(session.loggedUserData.value));
+const operable = computed(() => isAdmin.value || sender.value.id === session.loggedUserData.value?.id);
 
 const contentHtml = computed(() => DOMPurify.sanitize(props.data.content));
 
@@ -63,15 +64,15 @@ async function deleteMessage() {
     <div class="content" v-html="contentHtml"/>
 
     <div class="operations">
+      <div v-if="operable" class="horizontal-flex interactable-color">
+        <i class="nf nf-cod-edit"/>
+      </div>
+      <div v-if="operable" class="horizontal-flex interactable-color" @click="deleteMessage">
+        <i class="nf nf-cod-trash"/>
+      </div>
       <div class="horizontal-flex interactable-color">
         <i class="nf nf-cod-thumbsup"/>
         <span>0</span>
-      </div>
-      <div class="horizontal-flex interactable-color">
-        <i class="nf nf-cod-edit"/>
-      </div>
-      <div class="horizontal-flex interactable-color" @click="deleteMessage">
-        <i class="nf nf-cod-trash"/>
       </div>
       <div class="horizontal-flex interactable-color">
         <i class="nf nf-cod-warning"/>
