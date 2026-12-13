@@ -4,7 +4,7 @@ import * as session from "./session";
 
 function makeHeaders(): Headers {
     const headers: Headers = new Headers();
-    if (session.loggedToken) {
+    if (session.loggedToken.value) {
         headers.append("Authorization", `Bearer ${session.loggedToken.value}`);
     }
     return headers;

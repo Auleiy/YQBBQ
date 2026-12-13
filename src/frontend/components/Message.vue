@@ -19,7 +19,10 @@ const props = defineProps<{
 
 const sender = ref(common_user.AnonymousUser);
 const loaded = ref(false);
-const isAdmin = computed(() => common_user.isAdmin(session.loggedUserData.value!.titles));
+const isAdmin = computed(() => {
+  const loggedUserData = session.loggedUserData.value;
+  return loggedUserData !== null && common_user.isAdmin(loggedUserData.titles);
+});
 const operable = computed(() => isAdmin.value || sender.value.id === session.loggedUserData.value?.id);
 const edited = computed(() => conv.toDate(props.data.last_edit_time).getTime() > 0)
 
