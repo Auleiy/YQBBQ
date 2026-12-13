@@ -1,12 +1,16 @@
-import * as types from "../common/types";
+import * as types from "../common/message";
 
 const MaxCount: number = 40;
+
+function mapMessageData(raw: Record<string, unknown>[]): types.MessageData[] {
+    return raw.map(data => types.MessageData(data));
+}
 
 export async function getMessageNotLogged(env: Env, begin: number, count: number): Promise<types.MessageData[]>
 {
     const { results } = await env.Main.prepare(`
             select m.id,
-                iif(m.anonymous = 1, null, m.sender) as sender,
+                iif(m.anonymous = 1, -1, m.sender) as sender,
                 m.content,
                 m.likes,
                 m.anonymous,
@@ -17,5 +21,33 @@ export async function getMessageNotLogged(env: Env, begin: number, count: number
         `)
         .bind(Math.min(count, MaxCount), begin)
         .all();
-    return results.map(data => types.MessageData(data));
+
+    return mapMessageData(results);
+}
+
+export async function postMessage(env: Env, sender: number, content: string, anonymous: boolean): Promise<types.MessageData[]>
+{
+    const { results } = await env.Main.prepare(`
+        insert into messages
+            (sender, content, anonymous) values (?, ?, ?)
+        returning id,
+            iif(anonymous = 1, null, sender) as sender,
+            content,
+            likes,
+            anonymous,
+            create_time
+    `)
+        .bind(sender, content, anonymous ? 1 : 0)
+        .all();
+
+    return mapMessageData(results);
+}
+
+export async function deleteMessage(env: Env, id: number): Promise<void>
+{
+    await env.Main.prepare(`
+        delete from messages where id = ?
+    `)
+        .bind(id)
+        .run();
 }

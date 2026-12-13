@@ -1,34 +1,41 @@
-import {reactive} from "vue";
+import {ref} from "vue";
 
-import type {UserData} from "../common/types";
-import {getUserData, getWhoAmI} from "./api";
+import * as api from "./api";
+import type {UserData} from "../common/user";
 
-export const session = reactive({
-    loggedToken: localStorage.getItem("token") as string | null,
-    loggedUserData: null as UserData | null
-})
+export let remainingCooldown = ref<number>(0);
+export const loggedToken = ref<string | null>(localStorage.getItem("token"));
+export const loggedUserData = ref<UserData | null>(null);
+
+setInterval(() => {
+    if (remainingCooldown.value !== 0.1) {
+        remainingCooldown.value -= 1000
+    }
+}, 1000);
 
 export async function login(token: string) {
-    session.loggedToken = token;
+    loggedToken.value = token;
     localStorage.setItem("token", token);
     await syncUserData();
 }
 
 export async function logout(): Promise<void> {
-    session.loggedToken = null;
+    loggedToken.value = null;
     localStorage.removeItem("token");
     await syncUserData();
 }
 
 export async function syncUserData() {
-    if (!session.loggedToken) {
-        session.loggedUserData = null;
+    if (!loggedToken.value) {
+        loggedUserData.value = null;
+        remainingCooldown.value = 0;
         return;
     }
-    const me = await getWhoAmI();
+    const me = await api.getWhoAmI();
     if (!me.success) {
         await logout();
         return;
     }
-    session.loggedUserData = (await getUserData(me.response!.userId)).response!.userData;
+    loggedUserData.value = (await api.getUser(me.response!.userId)).response!.userData;
+    remainingCooldown.value = (await api.getCooldownTime()).response!.cooldownTime;
 }

@@ -84,3 +84,13 @@ export function extractAuthorizationToken(headers: Headers): string | null {
 
     return token;
 }
+
+export async function resolveAuthorizationToken(env: Env, headers: Headers): Promise<number | null> {
+    const token = extractAuthorizationToken(headers);
+    if (!token) return null;
+
+    const userId = await resolveToken(env, token);
+    if (!userId) return null;
+
+    return userId;
+}

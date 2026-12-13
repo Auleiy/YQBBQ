@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Toast from "./Toast.vue";
 
-import * as toast from "../../toast";
+import * as toast from "../../toasts.ts";
 </script>
 
 <template>
@@ -15,6 +15,7 @@ import * as toast from "../../toast";
   </TransitionGroup>
 </template>
 
+<!--suppress CssUnusedSymbol -->
 <style scoped>
 .toast-container {
   z-index: 1;

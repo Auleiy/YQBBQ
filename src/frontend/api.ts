@@ -1,85 +1,103 @@
 import * as bodies from "../common/bodies";
 import * as result from "../common/resulting";
-import {session} from "./session";
+import * as session from "./session";
 
-let userMap: Map<number, Promise<result.Result<bodies.UserResponse>>> = new Map();
-
-async function get<TResponse>(url: string): Promise<result.Result<TResponse>> {
+function makeHeaders(): Headers {
     const headers: Headers = new Headers();
     if (session.loggedToken) {
-        headers.append("Authorization", `Bearer ${session.loggedToken}`);
+        headers.append("Authorization", `Bearer ${session.loggedToken.value}`);
     }
+    return headers;
+}
 
+async function GET<TSuccessResponse extends bodies.SuccessResponse>(url: string): Promise<result.Result<TSuccessResponse>> {
     const res = await fetch(url, {
-        headers
+        headers: makeHeaders()
     });
 
     return processResponse(res);
 }
 
-async function post<TRequest, TResponse>(url: string, request: TRequest): Promise<result.Result<TResponse>> {
-    const headers: Headers = new Headers();
-    if (session.loggedToken) {
-        headers.append("Authorization", `Bearer ${session.loggedToken}`);
-    }
-
+async function POST<TRequest, TSuccessResponse extends bodies.SuccessResponse>(url: string, request: TRequest): Promise<result.Result<TSuccessResponse>> {
     const res = await fetch(url, {
         method: "POST",
-        headers,
+        headers: makeHeaders(),
         body: JSON.stringify(request)
     });
 
     return processResponse(res);
 }
 
-async function processResponse<TResponse>(res: Response): Promise<result.Result<TResponse>> {
+async function DELETE<TSuccessResponse extends bodies.SuccessResponse>(url: string): Promise<result.Result<TSuccessResponse>> {
+    const res = await fetch(url, {
+        method: "DELETE",
+        headers: makeHeaders()
+    });
+
+    return processResponse(res);
+}
+
+async function processResponse<TSuccessResponse extends bodies.SuccessResponse>(res: Response): Promise<result.Result<TSuccessResponse>> {
     const success = res.status >= 200 && res.status < 300;
     if (success) {
         if (res.status === 204 || res.headers.get("Content-Length") === "0")
-            return result.SuccessResult(undefined as TResponse);
-        return result.SuccessResult(await res.json() as TResponse);
+            return result.SuccessResult(undefined as unknown as TSuccessResponse);
+        return result.SuccessResult(await res.json() as TSuccessResponse);
     }
 
     return result.FailResult(await res.json() as bodies.ErrorResponse);
 }
 
-export async function getMessages(): Promise<result.Result<bodies.MessagesResponse>>
+export async function getMessage(begin: number, count: number): Promise<result.Result<bodies.GetMessageResponse>>
 {
-    return get("/api/v1/messages");
+    return GET(`/api/v1/message?begin=${begin}&count=${count}`);
 }
 
-export async function getUserData(id: number): Promise<result.Result<bodies.UserResponse>> {
-    const mapped = userMap.get(id);
-    if (mapped)
-        return mapped;
+export async function postMessage(content: string, anonymous: boolean): Promise<result.Result<bodies.PostMessageResponse>>
+{
+    const body: bodies.PostMessageRequest = {
+        content,
+        anonymous
+    };
 
-    const res = get<bodies.UserResponse>(`/api/v1/user?id=${id}`);
-    userMap.set(id, res);
-    return res;
+    return POST("/api/v1/message", body);
 }
 
-export async function getWhoAmI(): Promise<result.Result<bodies.WhoAmIResponse>> {
-    return get<bodies.WhoAmIResponse>("/api/v1/whoami");
+export async function deleteMessage(id: number): Promise<result.Result<any>>
+{
+    return DELETE(`/api/v1/message?id=${id}`);
 }
 
-export async function login(userName: string, password: string): Promise<result.Result<bodies.LoginResponse>> {
-    const body: bodies.LoginRequest = {
+export async function getUser(id: number): Promise<result.Result<bodies.GetUserResponse>> {
+    return GET(`/api/v1/user?id=${id}`);
+}
+
+export async function getCooldownTime(): Promise<result.Result<bodies.GetCooldownTimeResponse>> {
+    return GET(`/api/v1/cooldownTime`);
+}
+
+export async function getWhoAmI(): Promise<result.Result<bodies.GetWhoAmIResponse>> {
+    return GET("/api/v1/whoami");
+}
+
+export async function login(userName: string, password: string): Promise<result.Result<bodies.PostLoginResponse>> {
+    const body: bodies.PostLoginRequest = {
         userName,
         password
     };
 
-    return post<bodies.LoginRequest, bodies.LoginResponse>("/api/v1/login", body);
+    return POST("/api/v1/login", body);
 }
 
-export async function logout(): Promise<result.Result<undefined>> {
-    return get("/api/v1/logout");
+export async function logout(): Promise<result.Result<any>> {
+    return GET("/api/v1/logout");
 }
 
-export async function register(userName: string, password: string): Promise<result.Result<undefined>> {
-    const body: bodies.RegisterRequest = {
+export async function register(userName: string, password: string): Promise<result.Result<any>> {
+    const body: bodies.PostRegisterRequest = {
         userName,
         password
     };
 
-    return post<bodies.RegisterRequest, undefined>("/api/v1/register", body);
+    return POST("/api/v1/register", body);
 }

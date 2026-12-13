@@ -4,10 +4,6 @@ const apiIndexes: Record<string, any> = {
   'v1': v1
 }
 
-function camelToKebab(str: string): string {
-  return str.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -19,7 +15,7 @@ export default {
 
     if (folder === "api") {
       const version = split[1];
-      const method = camelToKebab(split[2]);
+      const method = split[2];
 
       const mod = apiIndexes[version];
       const mth = mod.default?.[method];

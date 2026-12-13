@@ -2,10 +2,10 @@
 import LevelDisplayer from "./LevelDisplayer.vue";
 import TitleDisplayer from "./TitleDisplayer.vue";
 
-import type {UserData} from "../../common/types";
+import * as user from "../../common/user";
 
 const props = defineProps<{
-  data: UserData;
+  data: user.UserData;
 }>();
 </script>
 

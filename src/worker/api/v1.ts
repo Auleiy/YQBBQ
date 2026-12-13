@@ -5,19 +5,21 @@ import * as userQuery from "../userQuery";
 import * as auth from "../auth";
 import * as respond from "../respond";
 
+const cooldownTime: number = 30_000;
+
 export default {
-    async messages(request: Request, env: Env): Promise<Response> {
+    async message(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
-            case "GET":
+            case "GET": {
                 const params = new URL(request.url).searchParams;
 
                 const begin = conv.getNumber(params.get("begin")) ?? 0;
                 const count = conv.getNumber(params.get("count")) ?? 20;
 
-                const token = auth.extractAuthorizationToken(request.headers);
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
 
-                let body: bodies.MessagesResponse;
-                if (token)
+                let body: bodies.GetMessageResponse;
+                if (userId)
                     body = {
                         messages: await messageQuery.getMessageNotLogged(env, begin, count)
                     };
@@ -27,9 +29,48 @@ export default {
                     };
 
                 return respond.successData(body);
+            }
+
+            case "POST": {
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
+
+                const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
+                const elapsedSeconds = Date.now() - lastMessageTime.getTime();
+
+                if (elapsedSeconds < cooldownTime) {
+                    return respond.coolDown(cooldownTime - elapsedSeconds)
+                }
+
+                const reqBody = await request.json<bodies.PostMessageRequest>();
+
+                const messages = await messageQuery.postMessage(env, userId, reqBody.content, reqBody.anonymous);
+                await userQuery.setUserLastMessageTime(env, userId);
+
+                let resBody: bodies.PostMessageResponse = {
+                    messages,
+                    cooldownTime
+                };
+
+                return respond.successData(resBody);
+            }
+
+            case "DELETE": {
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
+
+                const params = new URL(request.url).searchParams;
+
+                const id = conv.getNumber(params.get("id"));
+                if (!id) return respond.urlParamNotProvided("id");
+
+                await messageQuery.deleteMessage(env, id);
+
+                return respond.success();
+            }
 
             default:
-                return respond.methodNotAllowed("GET");
+                return respond.methodNotAllowed("GET, POST");
         }
     },
 
@@ -44,8 +85,28 @@ export default {
                 const user = await userQuery.getUserById(env, id);
                 if (!user) return respond.userNotFound();
 
-                let body: bodies.UserResponse = {
+                let body: bodies.GetUserResponse = {
                     userData: user
+                };
+
+                return respond.successData(body);
+
+            default:
+                return respond.methodNotAllowed("GET");
+        }
+    },
+
+    async cooldownTime(request: Request, env: Env): Promise<Response> {
+        switch (request.method) {
+            case "GET":
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
+
+                const lastMessageTime = (await userQuery.getUserLastMessageTime(env, userId))!;
+                const elapsedSeconds = Date.now() - lastMessageTime.getTime();
+
+                let body: bodies.GetCooldownTimeResponse = {
+                    cooldownTime: cooldownTime - elapsedSeconds
                 };
 
                 return respond.successData(body);
@@ -58,13 +119,10 @@ export default {
     async whoami(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "GET":
-                const token = auth.extractAuthorizationToken(request.headers);
-                if (!token) return respond.unauthorized();
-
-                const userId = await auth.resolveToken(env, token);
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
                 if (!userId) return respond.unauthorized();
 
-                let body: bodies.WhoAmIResponse = {
+                let body: bodies.GetWhoAmIResponse = {
                     userId
                 };
 
@@ -78,7 +136,7 @@ export default {
     async login(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "POST":
-                const body = await request.json<bodies.LoginRequest>();
+                const body = await request.json<bodies.PostLoginRequest>();
 
                 const user = await userQuery.getUserByName(env, body.userName);
                 if (!user) return respond.incorrectUserNameOrPassword();
@@ -91,7 +149,7 @@ export default {
 
                 const token = await auth.createToken(env, user.id);
 
-                const responseData: bodies.LoginResponse = {
+                const responseData: bodies.PostLoginResponse = {
                     token
                 };
 
@@ -105,7 +163,7 @@ export default {
     async register(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "POST":
-                const body = await request.json<bodies.RegisterRequest>();
+                const body = await request.json<bodies.PostRegisterRequest>();
 
                 if (await userQuery.getUserIdByName(env, body.userName)) return respond.userNameAlreadyExists();
 
@@ -123,13 +181,8 @@ export default {
     async logout(request: Request, env: Env): Promise<Response> {
         switch (request.method) {
             case "GET":
-                const token = auth.extractAuthorizationToken(request.headers);
-                if (!token) return respond.unauthorized();
-
-                const user = await auth.resolveToken(env, token);
-                if (!user) return respond.unauthorized();
-
-                await auth.revokeToken(env, token);
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
 
                 return respond.success();
 

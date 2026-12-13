@@ -3,17 +3,19 @@ import HorizontalUserDisplayer from "./HorizontalUserDisplayer.vue";
 import schoolLogo from "../assets/school-logo.png";
 
 import {openWindow} from "../windowing";
-import {session} from "../session";
+import * as session from "../session";
+
+const loggedUserData = session.loggedUserData;
 
 document.documentElement.dataset.primaryTheme = "dark";
 
-async function openLogin(e: MouseEvent) {
+async function openLogin() {
   openWindow("login")
 }
-async function openRegister(e: MouseEvent) {
+async function openRegister() {
   openWindow("register")
 }
-async function openLogout(e: MouseEvent) {
+async function openLogout() {
   openWindow("logout")
 }
 </script>
@@ -27,8 +29,8 @@ async function openLogout(e: MouseEvent) {
       </a>
     </div>
     <div class="top-bar-right">
-      <div v-if="session.loggedUserData" class="horizontal-flex">
-        <HorizontalUserDisplayer :data="session.loggedUserData"/>
+      <div v-if="loggedUserData" class="horizontal-flex">
+        <HorizontalUserDisplayer :data="loggedUserData!"/>
         <button class="text-button" @click="openLogout">退出登录</button>
       </div>
       <div v-else class="horizontal-flex">
