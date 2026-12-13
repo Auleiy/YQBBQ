@@ -37,6 +37,11 @@ export interface PostMessageResponse extends SuccessResponse {
     cooldownTime: number;
 }
 
+export interface PatchMessageRequest extends Request {
+    id: number;
+    content: string;
+}
+
 export interface GetUserResponse extends SuccessResponse {
     userData: user.UserData;
 }

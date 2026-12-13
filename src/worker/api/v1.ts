@@ -4,6 +4,7 @@ import * as messageQuery from "../messageQuery";
 import * as userQuery from "../userQuery";
 import * as auth from "../auth";
 import * as respond from "../respond";
+import {editMessage, getMessageNoAnonymous} from "../messageQuery";
 
 const cooldownTime: number = 30_000;
 
@@ -81,8 +82,25 @@ export default {
                 return respond.success();
             }
 
+            case "PATCH": {
+                const userId = await auth.resolveAuthorizationToken(env, request.headers);
+                if (!userId) return respond.unauthorized();
+
+                const isAdmin = await userQuery.isAdmin(env, userId);
+                const reqBody = await request.json<bodies.PatchMessageRequest>();
+                const msg = await messageQuery.getMessageNoAnonymous(env, reqBody.id);
+                if (!msg)
+                    return respond.notFound("message");
+                if (!isAdmin && msg.sender !== userId)
+                    return respond.unauthorized();
+
+                await messageQuery.editMessage(env, reqBody.id, reqBody.content);
+
+                return respond.success();
+            }
+
             default:
-                return respond.methodNotAllowed("GET, POST");
+                return respond.methodNotAllowed("GET, POST, DELETE, PATCH");
         }
     },
 
@@ -95,7 +113,7 @@ export default {
                 if (!id) return respond.urlParamNotProvided("id");
 
                 const user = await userQuery.getUserById(env, id);
-                if (!user) return respond.userNotFound();
+                if (!user) return respond.notFound("user");
 
                 let body: bodies.GetUserResponse = {
                     userData: user

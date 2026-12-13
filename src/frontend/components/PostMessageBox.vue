@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Box from "./Box.vue";
-import LabelGrid from "./LabelGrid.vue";
 
 import {computed, ref} from "vue";
 
@@ -8,6 +7,7 @@ import * as resulting from "../../common/resulting"
 import * as toasts from "../toasts"
 import * as messages from "../messages"
 import * as session from "../session"
+import HorizontalSplit from "./HorizontalSplit.vue";
 
 const isPostDisabled = computed(() => session.remainingCooldown.value > 0)
 const warnMessage = computed(() => {
@@ -48,7 +48,7 @@ async function post() {
 
 <template>
   <Box>
-    <LabelGrid>
+    <HorizontalSplit split="auto 1fr" gap="0.5em">
       <span style="align-self: start">内容：</span>
       <textarea rows="8" v-model="content"/>
       <span>匿名：</span>
@@ -58,7 +58,7 @@ async function post() {
       </div>
       <i/>
       <span style="text-align: right">{{ warnMessage }}</span>
-    </LabelGrid>
+    </HorizontalSplit>
   </Box>
 </template>
 
@@ -67,29 +67,6 @@ async function post() {
   display: grid;
   grid-template-columns: 1fr 2fr;
   align-items: center;
-}
-
-textarea {
-  width: 100%;
-  resize: none;
-
-  background: var(--bg-1);
-  border: 2pt solid var(--bg-3);
-
-  outline: none;
-
-  padding: 4pt 6pt 4pt 6pt;
-
-  font-family: 'Noto Sans SC', 'Nerd Font', sans-serif;
-  color: var(--text);
-}
-
-textarea:hover, textarea:focus {
-  border-color: var(--color-hover);
-}
-
-textarea:active {
-  border-color: var(--color-active);
 }
 
 .checkbox {

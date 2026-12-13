@@ -27,9 +27,9 @@ export function urlParamNotProvided(paramName: string): Response {
     })
 }
 
-export function userNotFound(): Response {
+export function notFound(item: string): Response {
     return Response.json({
-        error: "user_not_found"
+        error: `${item}_not_found`
     } as bodies.ErrorResponse, {
         status: 404,
         headers: headersJson

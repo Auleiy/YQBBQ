@@ -45,8 +45,7 @@ export async function getUserIdByName(env: Env, name: string): Promise<number | 
     return id.id as number;
 }
 
-export async function getUserTitles(env: Env, id: number): Promise<number[] | null>
-{
+export async function getUserTitles(env: Env, id: number): Promise<number[] | null> {
     const { results } = await env.Main.prepare(`
         select t.title_id from user_titles t where user_id = ?
     `)

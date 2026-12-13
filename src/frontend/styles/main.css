@@ -7,7 +7,6 @@
 
 body {
     font-family: 'Noto Sans SC', 'NerdFontsSymbols Nerd Font', sans-serif;
-    font-size: 12pt;
     background-color: var(--bg-1);
     color: var(--text);
 
@@ -89,7 +88,7 @@ input[type="text"], input[type="password"], button {
     background: none;
     color: var(--text);
 
-    font-size: 12pt;
+    font-size: inherit;
 }
 
 button {
@@ -116,6 +115,29 @@ button.text-button:hover {
 
 button.text-button:active {
     color: var(--color-active);
+}
+
+textarea {
+    width: 100%;
+    resize: none;
+
+    background: var(--bg-1);
+    border: 2pt solid var(--bg-3);
+
+    outline: none;
+
+    padding: 4pt 6pt 4pt 6pt;
+
+    font-family: 'Noto Sans SC', 'Nerd Font', sans-serif;
+    color: var(--text);
+}
+
+textarea:hover, textarea:focus {
+    border-color: var(--color-hover);
+}
+
+textarea:active {
+    border-color: var(--color-active);
 }
 
 div.horizontal-flex {

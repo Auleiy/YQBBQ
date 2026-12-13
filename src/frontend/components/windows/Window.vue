@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import {closeWindow, isWindowVisible} from "../../windowing";
+import {closeWindow, isWindowVisible, provideWindowContext} from "../../windowing";
 
 const props = withDefaults(defineProps<{
   title?: string;
   wid: string;
+  width?: string;
+  height?: string;
 }>(), {
-  title: "Window"
+  title: "Window",
+  width: "fit-content",
+  height: "fit-content",
 });
+
+provideWindowContext(props.wid);
 </script>
 
 <template>
   <Transition name="window">
     <div v-if="isWindowVisible(wid)" class="background" ref="background">
-      <div class="client" ref="client">
+      <div class="client" ref="client" :style="{ width: props.width, height: props.height }">
         <div class="top-bar">
           <div class="top-bar-left">
             <span>{{props.title}}</span>
@@ -22,7 +28,9 @@ const props = withDefaults(defineProps<{
           </div>
         </div>
 
-        <slot/>
+        <div class="content">
+          <slot/>
+        </div>
       </div>
     </div>
   </Transition>
@@ -49,11 +57,25 @@ const props = withDefaults(defineProps<{
 
   width: fit-content;
   height: fit-content;
+  max-width: 92vw;
+  max-height: 92vh;
 
   padding: 8pt 8pt 8pt 8pt;
   border-radius: 4pt;
 
   box-shadow: 0 0 8pt -2pt black;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
 }
 
 .top-bar {

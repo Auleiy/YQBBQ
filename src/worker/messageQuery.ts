@@ -48,6 +48,25 @@ export async function getMessage(env: Env, id: number): Promise<types.MessageDat
     return null;
 }
 
+export async function getMessageNoAnonymous(env: Env, id: number): Promise<types.MessageData | null>
+{
+    const result = await env.Main.prepare(`
+        select m.id,
+               m.sender,
+               m.content,
+               m.likes,
+               m.anonymous,
+               m.create_time
+        from messages m where m.id = ?
+    `)
+        .bind(id)
+        .first();
+
+    if (result)
+        return convertMessageData(result);
+    return null;
+}
+
 export async function postMessage(env: Env, sender: number, content: string, anonymous: boolean): Promise<types.MessageData[]>
 {
     const { results } = await env.Main.prepare(`
@@ -72,5 +91,14 @@ export async function deleteMessage(env: Env, id: number): Promise<void>
         delete from messages where id = ?
     `)
         .bind(id)
+        .run();
+}
+
+export async function editMessage(env: Env, id: number, content: string): Promise<void>
+{
+    await env.Main.prepare(`
+        update messages set content = ? where id = ?
+    `)
+        .bind(content, id)
         .run();
 }

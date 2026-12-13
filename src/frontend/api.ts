@@ -37,6 +37,16 @@ async function DELETE<TSuccessResponse extends bodies.SuccessResponse>(url: stri
     return processResponse(res);
 }
 
+async function PATCH<TRequest, TSuccessResponse extends bodies.SuccessResponse>(url: string, request: TRequest): Promise<result.Result<TSuccessResponse>> {
+    const res = await fetch(url, {
+        method: "PATCH",
+        headers: makeHeaders(),
+        body: JSON.stringify(request)
+    });
+
+    return processResponse(res);
+}
+
 async function processResponse<TSuccessResponse extends bodies.SuccessResponse>(res: Response): Promise<result.Result<TSuccessResponse>> {
     const success = res.status >= 200 && res.status < 300;
     if (success) {
@@ -48,13 +58,11 @@ async function processResponse<TSuccessResponse extends bodies.SuccessResponse>(
     return result.FailResult(await res.json() as bodies.ErrorResponse);
 }
 
-export async function getMessage(begin: number, count: number): Promise<result.Result<bodies.GetMessageResponse>>
-{
+export async function getMessage(begin: number, count: number): Promise<result.Result<bodies.GetMessageResponse>> {
     return GET(`/api/v1/message?begin=${begin}&count=${count}`);
 }
 
-export async function postMessage(content: string, anonymous: boolean): Promise<result.Result<bodies.PostMessageResponse>>
-{
+export async function postMessage(content: string, anonymous: boolean): Promise<result.Result<bodies.PostMessageResponse>> {
     const body: bodies.PostMessageRequest = {
         content,
         anonymous
@@ -63,9 +71,16 @@ export async function postMessage(content: string, anonymous: boolean): Promise<
     return POST("/api/v1/message", body);
 }
 
-export async function deleteMessage(id: number): Promise<result.Result<any>>
-{
+export async function deleteMessage(id: number): Promise<result.Result<any>> {
     return DELETE(`/api/v1/message?id=${id}`);
+}
+
+export async function editMessage(id: number, content: string): Promise<result.Result<any>> {
+    const body: bodies.PatchMessageRequest = {
+        id,
+        content
+    };
+    return PATCH(`/api/v1/message`, body);
 }
 
 export async function getUser(id: number): Promise<result.Result<bodies.GetUserResponse>> {

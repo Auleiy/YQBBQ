@@ -34,7 +34,6 @@ export async function postMessage(content: string, anonymous: boolean): Promise<
     session.remainingCooldown.value = 0.1;
 
     const res = await api.postMessage(content, anonymous);
-    if (!res) return 0;
 
     if (res.success) {
         const newMessages = res.response!.messages;
@@ -46,6 +45,15 @@ export async function postMessage(content: string, anonymous: boolean): Promise<
         session.remainingCooldown.value = (res.error as PostCooldownResponse).cooldownTime;
         return 0;
     }
+}
+
+export async function editMessage(id: number, content: string): Promise<boolean> {
+    const res = await api.editMessage(id, content);
+    if (res.success) {
+        const m = messages.value.findIndex(m => m.id === id);
+        messages.value[m].content = content;
+    }
+    return res.success;
 }
 
 export async function deleteMessage(id: number): Promise<void> {

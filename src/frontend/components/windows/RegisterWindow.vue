@@ -3,8 +3,8 @@ import LabelGrid from "../LabelGrid.vue";
 
 import {ref} from "vue";
 
-import {closeWindow, openWindow} from "../../windowing"
-import {register} from "../../api";
+import * as windowing from "../../windowing"
+import * as api from "../../api";
 import * as resulting from "../../../common/resulting.ts";
 import * as toasts from "../../toasts.ts";
 
@@ -13,8 +13,8 @@ const password = ref<HTMLInputElement>();
 const confirmPassword = ref<HTMLInputElement>();
 
 function openLogin() {
-  openWindow("login");
-  closeWindow("register")
+  windowing.openWindow("login");
+  windowing.closeWindow("register")
 }
 
 async function registerClicked() {
@@ -39,10 +39,11 @@ async function registerClicked() {
     return;
   }
 
-  const result = await register(userNameValue, passwordValue);
+  const result = await api.register(userNameValue, passwordValue);
   if (result.success) {
     toasts.createToastPass(resulting.messages.register_success, 3);
-    closeWindow("register");
+    windowing.closeWindow("register");
+    windowing.openWindow("login");
     return;
   }
 

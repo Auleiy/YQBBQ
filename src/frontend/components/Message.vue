@@ -12,6 +12,7 @@ import * as common_user from "../../common/user";
 import * as session from "../session";
 import * as messages from "../messages";
 import * as user from "../user";
+import * as windowing from "../windowing";
 
 const props = defineProps<{
   data: message.MessageData;
@@ -19,7 +20,7 @@ const props = defineProps<{
 
 const sender = ref(common_user.AnonymousUser);
 const loaded = ref(false);
-const isAdmin = computed(() => common_user.isAdmin(session.loggedUserData.value));
+const isAdmin = computed(() => common_user.isAdmin(session.loggedUserData.value!.titles));
 const operable = computed(() => isAdmin.value || sender.value.id === session.loggedUserData.value?.id);
 
 const contentHtml = computed(() => DOMPurify.sanitize(props.data.content));
@@ -30,6 +31,11 @@ watchEffect(async () => {
 
   loaded.value = true;
 });
+
+async function editMessage() {
+  windowing.pushArg("message", props.data);
+  windowing.openWindow("edit");
+}
 
 async function deleteMessage() {
   await messages.deleteMessage(props.data.id);
@@ -64,7 +70,7 @@ async function deleteMessage() {
     <div class="content" v-html="contentHtml"/>
 
     <div class="operations">
-      <div v-if="operable" class="horizontal-flex interactable-color">
+      <div v-if="operable" class="horizontal-flex interactable-color" @click="editMessage">
         <i class="nf nf-cod-edit"/>
       </div>
       <div v-if="operable" class="horizontal-flex interactable-color" @click="deleteMessage">

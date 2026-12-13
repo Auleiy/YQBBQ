@@ -8,21 +8,29 @@ import RegisterWindow from "./components/windows/RegisterWindow.vue";
 import LoginWindow from "./components/windows/LoginWindow.vue";
 import ToastContainer from "./components/toast/ToastContainer.vue";
 import LogoutWindow from "./components/windows/LogoutWindow.vue";
+import EditWindow from "./components/windows/EditWindow.vue";
 
-import {ref, onMounted} from "vue";
+import {ref, onMounted, onUnmounted} from "vue";
 
 import * as messages from "./messages";
 import * as session from "./session";
+import HorizontalSplit from "./components/HorizontalSplit.vue";
 
 const msg = messages.messages;
 
 const loading = ref<HTMLElement | null>(null);
 const finished = ref<boolean>(false);
+const isPortrait = ref(false);
 let observer: IntersectionObserver;
+let mediaQuery: MediaQueryList
 
 const loadCount: number = 20;
 
 onMounted(async () => {
+  mediaQuery = window.matchMedia('(orientation: portrait)');
+  isPortrait.value = mediaQuery.matches;
+  mediaQuery.addEventListener('change', handleOrientationChange)
+
   await session.syncUserData();
 
   observer = new IntersectionObserver(async (entries) => {
@@ -33,19 +41,44 @@ onMounted(async () => {
     }
   }, { threshold: 0.5 })
 
-  observer.observe(loading.value!)
+  observer.observe(loading.value!);
 });
+
+onUnmounted(() => {
+  if (mediaQuery) mediaQuery.removeEventListener('change', handleOrientationChange)
+});
+
+function handleOrientationChange(e: MediaQueryListEvent | MediaQueryList) {
+  isPortrait.value = e.matches
+}
 </script>
 
 <template>
   <TopBar/>
 
-  <PostMessageBox/>
+  <div v-if="isPortrait">
+    <Box>
+      <PostMessageBox/>
 
-  <Box>
-    <Message v-for="m in msg" :key="m.id" :data="m" />
-  </Box>
-  <span ref="loading" class="loading" v-if="!finished">加载中……</span>
+      <Box>
+        <Message v-for="m in msg" :key="m.id" :data="m" />
+      </Box>
+      <span ref="loading" class="loading" v-if="!finished">加载中……</span>
+    </Box>
+  </div>
+  <div v-else>
+    <HorizontalSplit split="2fr 8fr" gap="0">
+      <Box></Box>
+      <Box>
+        <PostMessageBox/>
+
+        <Box>
+          <Message v-for="m in msg" :key="m.id" :data="m" />
+        </Box>
+        <span ref="loading" class="loading" v-if="!finished">加载中……</span>
+      </Box>
+    </HorizontalSplit>
+  </div>
 
   <Window title="注册" wid="register">
     <RegisterWindow/>
@@ -55,6 +88,9 @@ onMounted(async () => {
   </Window>
   <Window title="退出登录" wid="logout">
     <LogoutWindow/>
+  </Window>
+  <Window title="编辑消息" wid="edit" width="clamp(320px, 60vw, 960px)" height="60vh">
+    <EditWindow/>
   </Window>
 
   <ToastContainer/>

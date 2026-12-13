@@ -1,15 +1,13 @@
 import * as conv from "./conv";
 
-export interface UserData
-{
+export interface UserData {
     id: number;
     name: string;
     level: number;
     titles: number[];
 }
 
-export function UserData(raw: Record<string, unknown>, titles: number[]): UserData
-{
+export function UserData(raw: Record<string, unknown>, titles: number[]): UserData {
     return {
         id: conv.getNumber(raw["id"]) ?? 0,
         name: conv.getString(raw["name"]) ?? "Undefined",
@@ -43,6 +41,6 @@ export function getTitle(id: number): UserTitle {
     return titles[id];
 }
 
-export function isAdmin(user: UserData | null): boolean {
-    return user?.titles.includes(titleAdmin.id) ?? false;
+export function isAdmin(titles: number[]): boolean {
+    return titles.includes(titleAdmin.id);
 }
