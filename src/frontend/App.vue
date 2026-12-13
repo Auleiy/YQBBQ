@@ -68,12 +68,16 @@ function handleOrientationChange(e: MediaQueryListEvent | MediaQueryList) {
     </Box>
   </div>
   <div v-else>
-    <HorizontalSplit split="2fr 8fr" gap="0">
-      <Box></Box>
+    <HorizontalSplit split="2fr 8fr" gap="1em">
+      <Box style="">
+        侧边栏，开发中~
+      </Box>
       <Box>
         <PostMessageBox/>
-
+        <div style="height: 1em;"/>
         <Box>
+          <span>最新</span>
+          <div style="height: 1em;"/>
           <Message v-for="m in msg" :key="m.id" :data="m" />
         </Box>
         <span ref="loading" class="loading" v-if="!finished">加载中……</span>

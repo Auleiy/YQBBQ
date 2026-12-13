@@ -41,7 +41,7 @@ onUnmounted(() => {
 <style scoped>
 .toast {
   background-color: var(--bg-3);
-  border: 2px solid var(--color-inactive);
+  border: 2px solid var(--bg-4);
   border-right: none;
   pointer-events: auto;
   box-shadow: 0 0 0.5em 0 rgba(0, 0, 0, 0.5);

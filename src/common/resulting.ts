@@ -1,17 +1,20 @@
 import * as bodies from "./bodies";
 
 export const messages: Record<string, string> = {
-    login_success: "登录成功",
-    register_success: "注册成功",
-    logout_success: "退出登录成功",
-    empty_username: "用户名为空",
-    empty_password: "密码为空",
-    empty_confirm_password: "确认密码为空",
-    password_confirm_mismatch: "确认密码与密码不匹配",
-    incorrect_username_or_password: "用户名或密码错误",
-    user_name_already_exists: "用户名已存在",
-    empty_content: "内容为空",
-    post_success: "发送成功！"
+    login_success: "登录成功！",
+    register_success: "注册成功！",
+    logout_success: "退出登录成功！",
+    empty_username: "用户名不能为空哦",
+    empty_password: "密码不能为空哦",
+    empty_confirm_password: "确认密码不能为空哦",
+    password_confirm_mismatch: "确认密码要和密码一样！",
+    incorrect_username_or_password: "用户名或密码错误……",
+    user_name_already_exists: "用户名已存在！",
+    empty_content: "内容不能为空哦",
+    post_success: "发送成功！",
+    edit_success: "修改成功！",
+    edit_failed_no_reason: "修改失败……不知道为什么",
+    content_not_changed: "你还没修改消息诶……点右上角的叉子可以直接关闭的"
 }
 
 export interface Result<TResponse extends bodies.SuccessResponse> {

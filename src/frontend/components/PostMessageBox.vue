@@ -56,7 +56,7 @@ async function post() {
         <input class="checkbox nf" type="checkbox" v-model="anonymous">
         <button @click="post">发送</button>
       </div>
-      <i/>
+      <div/>
       <span style="text-align: right">{{ warnMessage }}</span>
     </HorizontalSplit>
   </Box>
@@ -72,16 +72,14 @@ async function post() {
 .checkbox {
   margin: 0;
 
-  outline: none;
-  border: 2px solid var(--bg-3);
-  background: var(--bg-1) none;
-  padding: 0.15em 0.375em;
+  justify-self: start;
+  align-self: stretch;
 
+  border: 2px solid var(--bg-5);
+  padding: 0.15em 0.375em;
   appearance: none;
   position: relative;
-
   aspect-ratio: 1;
-  width: 2.0875em;
 }
 
 .checkbox:hover {

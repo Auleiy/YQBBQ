@@ -7,22 +7,31 @@ import * as windowing from "../../windowing";
 import * as toasts from "../../toasts.ts"
 import * as message from "../../../common/message";
 import * as messages from "../../messages";
-import type {MessageData} from "../../../common/message";
+import * as resulting from "../../../common/resulting";
 
 const content = ref<string>("");
 const data = ref<message.MessageData>();
 
 windowing.onWindowShow(() => {
   const args = windowing.popArg();
-  const msg = args.get("message") as MessageData;
+  const msg = args.get("message") as message.MessageData;
   data.value = msg;
   content.value = msg.content;
 });
 
 async function submitClicked() {
+  if (content.value === "") {
+    toasts.createToastWarning(resulting.messages.empty_content, 3);
+    return;
+  }
+  if (content.value === data.value!.content) {
+    toasts.createToastWarning(resulting.messages.content_not_changed, 3);
+    return;
+  }
+
   const result = await messages.editMessage(data.value!.id, content.value);
-  if (result) toasts.createToastPass("修改消息成功！", 3);
-  else toasts.createToastError("修改消息失败", 3);
+  if (result) toasts.createToastPass(resulting.messages.edit_success, 3);
+  else toasts.createToastError(resulting.messages.edit_failed_no_reason, 3);
 
   windowing.closeWindow("editMessage")
 }

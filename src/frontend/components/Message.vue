@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Box from "./Box.vue";
+import BrightBox from "./BrightBox.vue";
 import HorizontalUserDisplayer from "./HorizontalUserDisplayer.vue";
 
 import {computed, ref, watchEffect} from "vue";
@@ -47,7 +47,7 @@ async function deleteMessage() {
 </script>
 
 <template>
-  <Box>
+  <BrightBox>
     <div class="horizontal-flex">
       <span class="information" v-if="loaded">
         <HorizontalUserDisplayer :data="sender"/>
@@ -83,7 +83,7 @@ async function deleteMessage() {
         <i class="nf nf-cod-warning"/>
       </div>
     </div>
-  </Box>
+  </BrightBox>
 </template>
 
 

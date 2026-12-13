@@ -43,7 +43,7 @@ async function openLogout() {
 
 <style scoped>
 .top-bar {
-  background-color: var(--bg-2);
+  background-color: var(--bg-3);
   padding: 0.5em 1em 0.65em 1em;
 
   justify-content: space-between;

@@ -15,6 +15,5 @@ const props = defineProps<{
 <style scoped>
 .split {
   display: grid;
-  align-items: center;
 }
 </style>
