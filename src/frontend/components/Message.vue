@@ -11,7 +11,7 @@ import * as conv from "../../common/conv";
 import * as common_user from "../../common/user";
 import * as session from "../session";
 import * as user from "../user";
-import * as windowing from "../windowing";
+import {WindowSystem, WindowTemplates} from "../scripts/WindowSystem.ts";
 
 const props = defineProps<{
   data: message.MessageData;
@@ -36,13 +36,11 @@ watchEffect(async () => {
 });
 
 async function editMessage() {
-  windowing.pushArg("message", props.data);
-  windowing.openWindow("editMessage");
+  WindowSystem.OpenWindow(WindowTemplates.EditMessage(props.data));
 }
 
 async function deleteMessage() {
-  windowing.pushArg("message", props.data);
-  windowing.openWindow("deleteMessage");
+  WindowSystem.OpenWindow(WindowTemplates.DeleteMessage(props.data));
 }
 </script>
 

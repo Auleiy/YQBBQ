@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import LabelGrid from "../LabelGrid.vue";
 
-import {ref} from "vue";
+import { ref } from "vue";
 
-import * as windowing from "../../windowing"
+import { WindowSystem, WindowTemplates, WindowInstance } from "../../scripts/WindowSystem.ts"
 import * as api from "../../api";
 import * as resulting from "../../../common/resulting.ts";
 import * as toasts from "../../toasts.ts";
+
+const props = defineProps<{
+  window: WindowInstance
+}>();
 
 const userName = ref<HTMLInputElement>();
 const password = ref<HTMLInputElement>();
 const confirmPassword = ref<HTMLInputElement>();
 
 function openLogin() {
-  windowing.openWindow("login");
-  windowing.closeWindow("register")
+  WindowSystem.OpenWindow(WindowTemplates.Login);
+  WindowSystem.CloseWindow(props.window);
 }
 
 async function registerClicked() {
@@ -42,8 +46,8 @@ async function registerClicked() {
   const result = await api.register(userNameValue, passwordValue);
   if (result.success) {
     toasts.createToastPass(resulting.messages.register_success, 3);
-    windowing.closeWindow("register");
-    windowing.openWindow("login");
+    WindowSystem.CloseWindow(props.window);
+    WindowSystem.OpenWindow(WindowTemplates.Login);
     return;
   }
 
@@ -52,7 +56,7 @@ async function registerClicked() {
 </script>
 
 <template>
-  <LabelGrid class="root">
+  <LabelGrid>
     <span>用户名：</span>
     <input type="text" ref="userName">
     <span>密码：</span>
@@ -64,9 +68,3 @@ async function registerClicked() {
     <button @click="registerClicked">注册</button>
   </LabelGrid>
 </template>
-
-<style scoped>
-.root {
-  width: 256pt;
-}
-</style>

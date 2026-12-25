@@ -1,6 +1,6 @@
 import * as bodies from "./bodies";
 
-export const messages: Record<string, string> = {
+const localeValues = {
     login_success: "登录成功！",
     register_success: "注册成功！",
     logout_success: "退出登录成功！",
@@ -14,8 +14,14 @@ export const messages: Record<string, string> = {
     post_success: "发送成功！",
     edit_success: "修改成功！",
     edit_failed_no_reason: "修改失败……不知道为什么",
-    content_not_changed: "你还没修改消息诶……点右上角的叉子可以直接关闭的"
-}
+    content_not_changed: "你还没修改消息诶……点右上角的叉子可以直接关闭的",
+    delete_success: "删除成功！"
+} as const;
+
+export const messages: MessageTable = localeValues;
+
+export type MessageKey = keyof typeof localeValues
+export type MessageTable = typeof localeValues & Record<string, string>
 
 export interface Result<TResponse extends bodies.SuccessResponse> {
     success: boolean,

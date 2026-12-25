@@ -1,3 +1,5 @@
+// @deprecated 改用 `WindowSystem`
+
 import {computed, inject, onMounted, provide, reactive, watch} from "vue";
 import type {InjectionKey, Ref} from "vue";
 

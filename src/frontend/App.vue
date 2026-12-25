@@ -3,19 +3,14 @@ import TopBar from './components/TopBar.vue'
 import Box from "./components/Box.vue";
 import Message from "./components/Message.vue";
 import PostMessageBox from "./components/PostMessageBox.vue";
-import Window from "./components/windows/Window.vue";
-import RegisterWindow from "./components/windows/RegisterWindow.vue";
-import LoginWindow from "./components/windows/LoginWindow.vue";
 import ToastContainer from "./components/toast/ToastContainer.vue";
-import LogoutWindow from "./components/windows/LogoutWindow.vue";
-import EditMessageWindow from "./components/windows/EditMessageWindow.vue";
+import HorizontalSplit from "./components/HorizontalSplit.vue";
+import WindowLayer from "./components/windows/WindowLayer.vue";
 
 import {ref, onMounted, onUnmounted} from "vue";
 
 import * as messages from "./messages";
 import * as session from "./session";
-import HorizontalSplit from "./components/HorizontalSplit.vue";
-import DeleteMessageWindow from "./components/windows/DeleteMessageWindow.vue";
 
 const msg = messages.messages;
 
@@ -85,6 +80,10 @@ function handleOrientationChange(e: MediaQueryListEvent | MediaQueryList) {
     </HorizontalSplit>
   </div>
 
+  <WindowLayer/>
+
+  <!--
+
   <Window title="注册" wid="register">
     <RegisterWindow/>
   </Window>
@@ -100,6 +99,8 @@ function handleOrientationChange(e: MediaQueryListEvent | MediaQueryList) {
   <Window title="删除消息" wid="deleteMessage">
     <DeleteMessageWindow/>
   </Window>
+
+  -->
 
   <ToastContainer/>
 </template>

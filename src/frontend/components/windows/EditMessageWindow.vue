@@ -1,23 +1,25 @@
 <!-- message: MessageData -->
 
 <script setup lang="ts">
-import {ref} from "vue";
+import { ref, computed, onMounted } from "vue";
 
-import * as windowing from "../../windowing";
 import * as toasts from "../../toasts.ts"
-import * as message from "../../../common/message";
 import * as messages from "../../messages";
 import * as resulting from "../../../common/resulting";
 
-const content = ref<string>("");
-const data = ref<message.MessageData>();
+import { WindowSystem, WindowInstance } from "../../scripts/WindowSystem.ts"
+import type {MessageData} from "../../../common/message";
 
-windowing.onWindowShow(() => {
-  const args = windowing.popArg();
-  const msg = args.get("message") as message.MessageData;
-  data.value = msg;
-  content.value = msg.content;
-});
+const props = defineProps<{
+  window: WindowInstance
+}>();
+
+const content = ref<string>("");
+const data = computed<MessageData>(() => props.window.options.properties.message);
+
+onMounted(() => {
+  content.value = data.value.content;
+})
 
 async function submitClicked() {
   if (content.value === "") {
@@ -33,7 +35,7 @@ async function submitClicked() {
   if (result) toasts.createToastPass(resulting.messages.edit_success, 3);
   else toasts.createToastError(resulting.messages.edit_failed_no_reason, 3);
 
-  windowing.closeWindow("editMessage")
+  WindowSystem.CloseWindow(props.window);
 }
 </script>
 
@@ -48,8 +50,6 @@ async function submitClicked() {
 <style scoped>
 .root {
   flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
 
   display: flex;
   flex-direction: column;

@@ -1,39 +1,34 @@
 <script setup lang="ts">
-import {closeWindow, isWindowVisible, provideWindowContext} from "../../windowing";
+import { WindowSystem, WindowInstance } from "../../scripts/WindowSystem.ts";
 
-const props = withDefaults(defineProps<{
-  title?: string;
-  wid: string;
-  width?: string;
-  height?: string;
-}>(), {
-  title: "Window",
-  width: "fit-content",
-  height: "fit-content",
-});
-
-provideWindowContext(props.wid);
+const props = defineProps<{
+  window: WindowInstance
+}>();
 </script>
 
 <template>
-  <Transition name="window">
-    <div v-if="isWindowVisible(wid)" class="background" ref="background">
-      <div class="client" ref="client" :style="{ width: props.width, height: props.height }">
-        <div class="top-bar">
-          <div class="top-bar-left">
-            <span>{{props.title}}</span>
-          </div>
-          <div class="top-bar-right">
-            <button class="text-button" @click="closeWindow(wid)"><i class="nf nf-cod-close"/></button>
-          </div>
+  <div class="background" ref="background">
+    <div class="client" ref="client" :style="{
+        left: window.x.toString(),
+        top: window.y.toString(),
+        width: window.width.toString(),
+        height: window.height.toString(),
+        transform: window.transform,
+        zIndex: window.order}">
+      <div class="top-bar">
+        <div class="top-bar-title">
+          <span>{{window.options.title}}</span>
         </div>
-
-        <div class="content">
-          <slot/>
+        <div class="top-bar-right">
+          <button class="text-button" @click="WindowSystem.CloseWindow(window)"><i class="nf nf-cod-close"/></button>
         </div>
       </div>
+
+      <div class="content">
+        <component :is="window.options.component" :window="window"/>
+      </div>
     </div>
-  </Transition>
+  </div>
 </template>
 
 <!--suppress CssUnusedSymbol -->
@@ -56,12 +51,11 @@ provideWindowContext(props.wid);
 .client {
   background: var(--bg-2);
 
-  width: fit-content;
-  height: fit-content;
-  max-width: 92vw;
-  max-height: 92vh;
+  position: absolute;
+  max-width: 90vw;
+  max-height: 90vh;
 
-  padding: 8pt 8pt 8pt 8pt;
+  padding: 4pt;
   border-radius: 4pt;
 
   box-shadow: 0 0 8pt -2pt black;
@@ -74,21 +68,30 @@ provideWindowContext(props.wid);
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
+  padding: 4pt;
 
   display: flex;
   flex-direction: column;
 }
 
 .top-bar {
-  justify-content: space-between;
+  background: var(--bg-3);
+  margin: -4pt -4pt 4pt -4pt;
+  border-radius: 4pt;
+  padding: 4pt;
+  position: relative;
+  justify-content: flex-end;
   display: flex;
   align-items: center;
 }
 
-.top-bar-left {
+.top-bar-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
-  gap: 8px;
 }
 
 .top-bar-right {
@@ -104,10 +107,10 @@ provideWindowContext(props.wid);
 }
 .window-enter-active .client,
 .window-leave-active .client {
-  transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+  transition: translate 0.25s ease-out, opacity 0.25s ease-out;
 }
 .window-enter-from,
 .window-leave-to { opacity: 0; }
-.window-enter-from .client { transform: translateY(-1em); }
-.window-leave-to .client   { transform: translateY(1em); }
+.window-enter-from .client { translate: 0 -1em; }
+.window-leave-to .client   { translate: 0 1em; }
 </style>

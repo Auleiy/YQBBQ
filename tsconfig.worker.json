@@ -8,10 +8,7 @@
     "types": [],
     "skipLibCheck": true,
     "noEmit": true,
-
-    /* Linting */
     "strict": true,
-    /* 未使用变量/参数只由 IDE 提示，不阻断 tsc 构建 */
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "erasableSyntaxOnly": true,

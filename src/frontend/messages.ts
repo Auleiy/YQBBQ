@@ -4,6 +4,7 @@ import * as types from "../common/message"
 import * as api from "./api";
 import * as session from "./session";
 import type {PostCooldownResponse} from "../common/bodies";
+import type {Result} from "../common/resulting.ts";
 
 export const messages = ref<types.MessageData[]>([]);
 const loadedMessageIds = new Set<number>();
@@ -57,9 +58,10 @@ export async function editMessage(id: number, content: string): Promise<boolean>
     return res.success;
 }
 
-export async function deleteMessage(id: number): Promise<void> {
-    await api.deleteMessage(id);
+export async function deleteMessage(id: number): Promise<Result<any>> {
+    const result = await api.deleteMessage(id);
     deleteMessageValue(id);
+    return result;
 }
 
 function pushMessages(newMessages: types.MessageData[]): number {
