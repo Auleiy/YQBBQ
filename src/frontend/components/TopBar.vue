@@ -4,9 +4,6 @@ import schoolLogo from "../assets/school-logo.png";
 
 import {WindowSystem, WindowTemplates} from "../scripts/WindowSystem.ts";
 import * as session from "../session";
-import * as api from "../api.ts";
-import * as resulting from "../../common/resulting";
-import * as toasts from "../toasts"
 
 const loggedUserData = session.loggedUserData;
 
@@ -20,17 +17,6 @@ async function openRegister() {
 }
 async function openLogout() {
   WindowSystem.OpenWindow(WindowTemplates.Logout);
-}
-
-async function Logout() {
-  const result = await api.logout();
-  if (result.success) {
-    toasts.createToastPass(resulting.messages.logout_success, 3);
-  } else {
-    toasts.createToastError(resulting.messages[result.error!.error], 3);
-  }
-
-  await session.logout();
 }
 </script>
 
