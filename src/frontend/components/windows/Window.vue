@@ -7,14 +7,15 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div class="background" ref="background">
-    <div class="client" ref="client" :style="{
-        left: window.x.toString(),
-        top: window.y.toString(),
-        width: window.width.toString(),
-        height: window.height.toString(),
-        transform: window.transform,
-        zIndex: window.order}">
+  <div class="background">
+    <div class="window" :style="{
+      left: window.x.toString(),
+      top: window.y.toString(),
+      width: window.width.toString(),
+      height: window.height.toString(),
+      transform: window.transform,
+      zIndex: window.order}">
+
       <div class="top-bar">
         <div class="top-bar-title">
           <span>{{window.options.title}}</span>
@@ -34,24 +35,19 @@ const props = defineProps<{
 <!--suppress CssUnusedSymbol -->
 <style scoped>
 .background {
-  background: #0000001F;
-  backdrop-filter: blur(2px);
+  background: #0002;
 
   position: fixed;
-  top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
 }
 
-.client {
+.window {
   background: var(--bg-2);
 
-  position: absolute;
+  position: relative;
   max-width: 90vw;
   max-height: 90vh;
 
@@ -103,14 +99,10 @@ const props = defineProps<{
 
 .window-enter-active,
 .window-leave-active {
-  transition: opacity 0.25s ease-out;
-}
-.window-enter-active .client,
-.window-leave-active .client {
-  transition: translate 0.25s ease-out, opacity 0.25s ease-out;
+  transition: opacity 0.25s ease-out, translate 0.25s ease-out;
 }
 .window-enter-from,
 .window-leave-to { opacity: 0; }
-.window-enter-from .client { translate: 0 -1em; }
-.window-leave-to .client   { translate: 0 1em; }
+.window-enter-from { translate: 0 -1em; }
+.window-leave-to   { translate: 0 1em; }
 </style>
